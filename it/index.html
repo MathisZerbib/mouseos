@@ -89,15 +89,15 @@
   <input class="bta-trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
   <p class="bta-hint" id="bta-hint"><span data-ph="android">L'e-mail del tuo account Google: Google Play accetta solo quella.</span><span data-ph="iphone" hidden>L'invito TestFlight arriverà a questo indirizzo.</span></p>
   <p class="bta-err" role="alert" hidden><span data-err="email" hidden>Questo indirizzo e-mail non sembra valido.</span><span data-err="slow_down" hidden>Troppi tentativi. Riprova tra un minuto.</span><span data-err="other" hidden>Qualcosa è andato storto. Riprova o scrivi a support@mouseos.app.</span></p>
-  <p class="bta-fine">La tua e-mail serve solo per invitarti. <a href="/it/privacy-policy.html">Privacy</a></p>
+  <p class="bta-fine">La tua e-mail e il tuo paese servono solo per invitarti. <a href="/it/privacy-policy.html">Privacy</a></p>
   <p class="bta-fine" data-ph="android"><a href="https://play.google.com/apps/testing/com.mathiszerbib.mouseos" rel="noopener">Sei già tester? Apri Google Play</a></p>
  </form>
  <div class="bta-done" hidden tabindex="-1">
   <p class="bta-tag"><i aria-hidden="true"></i><span>Iscritto</span><span class="bta-os" data-ph="iphone">iPhone</span><span class="bta-os" data-ph="android">Android</span></p>
   <p class="bta-mailto"></p>
   <h3>Fatto.</h3>
-  <ol class="bta-steps" data-ph="iphone"><li><b>01</b><span>Installa TestFlight dall'App Store.</span></li><li><b>02</b><span>Entro 24 ore, apri l'invito ricevuto per e-mail.</span></li></ol>
-  <ol class="bta-steps" data-ph="android"><li><b>01</b><span>Entro 24 ore, ti aggiungiamo al test.</span></li><li><b>02</b><span>Apri la pagina del test e tocca «Diventa un tester».</span></li><li><b>03</b><span>Installa MouseOS da Google Play.</span></li></ol>
+  <ol class="bta-steps" data-ph="iphone"><li><b>01</b><span>Conferma il tuo indirizzo con l'e-mail che ti invieremo.</span></li><li><b>02</b><span>Installa TestFlight dall'App Store.</span></li><li><b>03</b><span>Entro 24 ore, apri l'invito ricevuto per e-mail.</span></li></ol>
+  <ol class="bta-steps" data-ph="android"><li><b>01</b><span>Conferma il tuo indirizzo con l'e-mail che ti invieremo.</span></li><li><b>02</b><span>Entro 24 ore, ti aggiungiamo al test.</span></li><li><b>03</b><span>Apri la pagina del test e tocca «Diventa un tester».</span></li></ol>
   <a class="bta-cta" data-ph="iphone" href="https://apps.apple.com/app/testflight/id899247664" rel="noopener">Installa TestFlight</a>
   <a class="bta-cta bta-optin" data-ph="android" href="https://play.google.com/apps/testing/com.mathiszerbib.mouseos" rel="noopener">Apri la pagina del test</a>
  </div>
@@ -126,24 +126,30 @@ if(document.readyState=="complete")auto();else addEventListener("load",auto)})()
 <script>(function(){var L=document.querySelectorAll(".lang"),hd=document.querySelector("header"),tk=document.getElementById("track");addEventListener("scroll",function(){hd.classList.toggle("gone",scrollY>tk.offsetTop+tk.offsetHeight-innerHeight+60)},{passive:true});addEventListener("click",function(e){L.forEach(function(l){if(l.open&&!l.contains(e.target))l.open=false})});addEventListener("keydown",function(e){if(e.key=="Escape")L.forEach(function(l){if(l.open){l.open=false;l.querySelector("summary").focus()}})})})()</script><script>/* The beta sign-up: a dialog (#beta) opened by the Google Play badges (Android picked), the App Store badges
    (iPhone picked), every link to #beta (header, footer, other pages: /fr/#beta opens it on arrival). The phone picked
    changes the hint and the next steps; it posts the e-mail, the phone and what they want to drive to beta.mouseos.app
-   (beta/src/index.js). */
+   (beta/src/index.js), with the page language and how long the dialog was open (a script answers at once); the
+   confirmation email is sent from the admin (beta.mouseos.app/admin). */
 (function(){var g=document.getElementById("beta");if(!g||!g.showModal)return;var f=g.querySelector(".bta-form"),d=g.querySelector(".bta-done"),e=f.querySelector(".bta-err"),b=f.querySelector("button[type=submit]");
 function os(){return f.platform.value||"android"}
 function show(){var o=os();[].forEach.call(g.querySelectorAll("[data-ph]"),function(x){x.hidden=x.getAttribute("data-ph")!=o})}
 var mine=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?"iphone":"android";
-function open(o){if(!d.hidden)o=os();else f.platform.value=o||mine;show();if(!g.open)g.showModal()}
+var t0=0;function open(o){if(!d.hidden)o=os();else f.platform.value=o||mine;show();if(!g.open){t0=Date.now();g.showModal()}}
 [].forEach.call(f.platform,function(r){r.addEventListener("change",show)});
 [].forEach.call(document.querySelectorAll('.store.gp,.store.as,a[href="#beta"]'),function(a){a.addEventListener("click",function(ev){ev.preventDefault();open(a.classList.contains("gp")?"android":a.classList.contains("as")?"iphone":"")})});
 if(location.hash=="#beta")open();
 g.querySelector(".bta-x").addEventListener("click",function(){g.close()});
 g.addEventListener("click",function(ev){if(ev.target==g)g.close()});
+/* How they found the site (utm_source, else the site they came from), and, when they accepted the cookies, a random tag
+   set on their Clarity session (beta=<tag>) that the admin shows next to their sign-up. No e-mail ever goes to Clarity. */
+function src(){var q=/[?&]utm_source=([^&]+)/.exec(location.search);if(q)return decodeURIComponent(q[1]);try{var h=new URL(document.referrer).hostname;return h&&!/(^|\.)mouseos\.app$/.test(h)?h:""}catch(x){return""}}
+var ref="";function cref(){try{if(localStorage.getItem("mouseos-consent")!="granted"||!window.clarity)return""}catch(x){return""}
+ if(!ref){var a=new Uint8Array(6);crypto.getRandomValues(a);ref=[].map.call(a,function(n){return("0"+n.toString(16)).slice(-2)}).join("");clarity("set","beta",ref);clarity("event","beta_signup")}return ref}
 function busy(on){b.disabled=on;b.querySelector("[data-l=go]").hidden=on;b.querySelector("[data-l=busy]").hidden=!on}
 function fail(k){[].forEach.call(e.querySelectorAll("[data-err]"),function(x){x.hidden=x.getAttribute("data-err")!=k});e.hidden=false}
 f.addEventListener("submit",function(ev){ev.preventDefault();e.hidden=true;
  if(!f.email.checkValidity()||!f.email.value.trim())return fail("email");
  var use=[].filter.call(f.querySelectorAll("[name=use]"),function(c){return c.checked}).map(function(c){return c.value});
  busy(true);
- fetch(f.action,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:f.email.value.trim(),platform:os(),use:use,company:f.company.value})})
+ fetch(f.action,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:f.email.value.trim(),platform:os(),use:use,lang:document.documentElement.lang.slice(0,2),ms:t0?Date.now()-t0:-1,src:src(),cref:cref(),company:f.company.value})})
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);
   var n=j.next||{},a=d.querySelector(".bta-optin");if(n.optIn&&a)a.href=n.optIn;
   d.querySelector(".bta-mailto").textContent=f.email.value.trim();g.classList.add("ok");f.hidden=true;d.hidden=false;d.focus()})
