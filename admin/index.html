@@ -210,6 +210,21 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (max-width:760px){.rc{grid-template-columns:1fr;border-radius:24px;padding:10px}.art{order:-1;min-height:220px}.gauge{width:150px;height:150px}.gauge .mid b{font-size:44px}.rc .txt{padding:14px 10px 10px}
   .rc .acts button.pp{flex:1 1 auto}.item{grid-template-columns:auto auto minmax(0,1fr)}.item>.sub,.item>.why{grid-column:3;margin-top:-6px}.state{padding:4px 16px}}
+.triage{background:var(--panel);border:1px solid rgba(255,90,20,.25);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.triage h3{margin:0;font-size:16px}.triage .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.55}
+.triage .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.triage .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.triage .list{margin-top:12px;max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+.triage .trow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.triage .trow label{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;cursor:pointer}
+.triage .trow input{margin-top:3px}
+.triage .meta{min-width:0}.triage .meta b{display:block;font-size:13px;font-weight:600;word-break:break-word}
+.triage .meta span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.triage .reasons{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.triage .reason{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,90,20,.08);color:#a33800;border:1px solid rgba(255,90,20,.18)}
+.chip.warn{background:rgba(255,90,20,.08);color:#a33800;border-color:rgba(255,90,20,.18)}
+.triage .confirm{margin-top:12px;padding:14px;border-radius:14px;background:var(--orange-soft);border:1px solid rgba(255,90,20,.18)}
+.triage .confirm input{margin-top:8px;max-width:320px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -315,8 +330,26 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       <button type="button" data-f="pro" aria-pressed="false">Pro</button>
       <button type="button" data-f="free" aria-pressed="false">Gratuits</button>
       <button type="button" data-f="ended" aria-pressed="false">Terminés</button>
+      <button type="button" data-f="suspect" aria-pressed="false" id="fSuspect">À trier</button>
     </div>
     <label class="check"><input id="tests" type="checkbox"> Achats de test</label>
+    <button id="triageBtn" type="button" class="pp">Triage testeurs</button>
+  </div>
+  <div id="triagePanel" class="triage" hidden>
+    <div class="head">
+      <div>
+        <h3>Comptes à trier</h3>
+        <div class="sub" id="triageLead">Comptes gratuits sans signe d'usage réel (jamais vus par RevenueCat, jamais reconnectés, e-mail non confirmé…). Aucun abonnement/achat de prod, aucun compte protégé. Les plus sûrs sont présélectionnés. Rien n'est supprimé automatiquement.</div>
+      </div>
+      <div class="sub" id="triageCount"></div>
+    </div>
+    <div class="acts">
+      <button id="triageAll" type="button" class="pp">Tout sélectionner</button>
+      <button id="triageNone" type="button" class="pp">Tout désélectionner</button>
+      <button id="triageDelete" type="button" class="danger pp" disabled>Supprimer la sélection</button>
+    </div>
+    <div id="triageConfirm" class="confirm" hidden></div>
+    <div id="triageList" class="list"></div>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Compte</th><th>État</th><th>Formule</th><th>Date</th><th>Appareil</th><th>Inscrit</th></tr></thead>
@@ -433,7 +466,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (r.status === 401) { signOut(); throw new Error("Session expirée, reconnecte-toi."); }
     if (r.status === 403 && j.code === "mfa_required") { const s0 = session; store.set(null); session = null; mfa(s0).catch(() => signOut()); throw new Error("forbidden"); }
     if (r.status === 403) { signOut("Ce compte n'a pas accès à l'administration."); throw new Error("forbidden"); }
-    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "L'e-mail tapé ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé." })[j.code] || j.message || "Erreur " + r.status);
+    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", too_many: "Trop de comptes à la fois (200 max)." })[j.code] || j.message || "Erreur " + r.status);
     return j;
   }
 
@@ -512,21 +545,120 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     for (const [l, v, c] of items) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); t.append(d); }
   }
 
+  // ---- triage: likely Google Play tester junk accounts (real signals only, never auto-deleted) ----
+  let triagePick = new Set();
+  function suspect(r) {
+    const { a, s } = r;
+    if (a.id === ADMIN_ID || a.id === REVIEW) return null;
+    if (s.kind !== "free") return null; // keep pro/trial/gift/ended
+    if ((a.subscriptions || []).some((x) => x.environment === "production")) return null;
+    if ((a.purchases || []).some((x) => x.environment === "production")) return null;
+    if ((a.entitlements || []).length) return null;
+    const reasons = [];
+    const rcKnown = !!(data && data.revenuecat) && !a.error;
+    if (rcKnown && !a.seen) reasons.push("Jamais vu par RevenueCat");
+    if (!a.last_sign_in_at) reasons.push("Jamais reconnecté");
+    else {
+      const created = new Date(a.created_at).getTime(), seen = new Date(a.last_sign_in_at).getTime();
+      if (Math.abs(seen - created) < 10 * 60 * 1000) reasons.push("1 seule connexion");
+    }
+    if (!a.confirmed) reasons.push("E-mail non confirmé");
+    if (!reasons.length) return null;
+    const strong = rcKnown && !a.seen && (!a.last_sign_in_at || Math.abs(new Date(a.last_sign_in_at) - new Date(a.created_at)) < 10 * 60 * 1000);
+    return { reasons, strong };
+  }
+  function suspects() {
+    return rows.map((r) => ({ r, sus: suspect(r) })).filter((x) => x.sus).sort((x, y) => new Date(y.r.a.created_at) - new Date(x.r.a.created_at));
+  }
+  function drawTriage() {
+    const list = suspects();
+    const box = $("triageList"), count = $("triageCount"), del = $("triageDelete");
+    box.textContent = "";
+    count.textContent = list.length ? plural(list.length, "compte suspect", "comptes suspects") : "Aucun compte suspect";
+    // keep only ids that are still suspects
+    triagePick = new Set([...triagePick].filter((id) => list.some((x) => x.r.a.id === id)));
+    if (!list.length) { box.append(el("div", "sub", "Rien à trier.")); del.disabled = true; $("triageConfirm").hidden = true; return; }
+    for (const { r, sus } of list) {
+      const row = el("div", "trow"), lab = el("label"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = triagePick.has(r.a.id);
+      cb.onchange = () => { cb.checked ? triagePick.add(r.a.id) : triagePick.delete(r.a.id); syncTriage(); };
+      const meta = el("div", "meta");
+      meta.append(el("b", null, r.a.email || "(sans e-mail)"));
+      meta.append(el("span", null, "Créé " + fmt(r.a.created_at) + " · dernière connexion " + ago(r.a.last_sign_in_at) + " · " + (r.a.seen ? "vu par RevenueCat " + ago(r.a.last_seen_at) : "jamais vu par RevenueCat")));
+      const reasons = el("div", "reasons");
+      for (const reason of sus.reasons) reasons.append(el("span", "reason", reason));
+      meta.append(reasons); lab.append(cb, meta);
+      const openBtn = el("button", "pp", "Voir"); openBtn.type = "button"; openBtn.onclick = () => open(r);
+      row.append(lab, openBtn); box.append(row);
+    }
+    syncTriage();
+  }
+  function syncTriage() {
+    const list = suspects();
+    const del = $("triageDelete"), n = triagePick.size;
+    del.disabled = !n;
+    del.textContent = n ? "Supprimer " + plural(n, "compte", "comptes") : "Supprimer la sélection";
+    $("triageCount").textContent = (list.length ? plural(list.length, "compte suspect", "comptes suspects") : "Aucun compte suspect") + (n ? " · " + n + " sélectionné(s)" : "");
+  }
+  function openTriage() {
+    const opening = $("triagePanel").hidden;
+    $("triagePanel").hidden = !opening;
+    if (opening) {
+      $("triageConfirm").hidden = true;
+      if (!triagePick.size) for (const { r, sus } of suspects()) if (sus.strong) triagePick.add(r.a.id);
+      drawTriage();
+    }
+  }
+  function triageAskDelete() {
+    const ids = [...triagePick];
+    if (!ids.length) return;
+    const box = $("triageConfirm"); box.hidden = false; box.textContent = "";
+    box.append(el("b", null, "Supprimer " + plural(ids.length, "compte", "comptes") + " ?"));
+    box.append(el("div", "sub", "Supprime les comptes Supabase + données RevenueCat + profil PostHog. Définitif. Les comptes protégés/admin et les comptes avec achat/entitlement de production seront refusés par le serveur."));
+    const inp = el("input"); inp.type = "text"; inp.placeholder = "SUPPRIMER " + ids.length; inp.autocomplete = "off";
+    const row = el("div", "row");
+    const no = btn("pp", "Annuler", () => { box.hidden = true; box.textContent = ""; });
+    const yes = btn("solid-bad pp", "Supprimer définitivement", async () => {
+      if (inp.value.trim() !== "SUPPRIMER " + ids.length) { toast("Tape exactement : SUPPRIMER " + ids.length); inp.focus(); return; }
+      yes.disabled = no.disabled = true; yes.innerHTML = '<span class="spin"></span> Suppression…';
+      try {
+        const res = await api("delete_many", { ids, confirm: inp.value.trim() });
+        const parts = [plural(res.deleted || 0, "compte supprimé", "comptes supprimés")];
+        if ((res.refused || []).length) parts.push(res.refused.length + " refusé(s)");
+        if ((res.failed || []).length) parts.push(res.failed.length + " en échec");
+        toast(parts.join(" · "));
+        triagePick = new Set();
+        box.hidden = true; box.textContent = "";
+        await load();
+        if (!$("triagePanel").hidden) drawTriage();
+      } catch (e) { toast(e.message); yes.disabled = no.disabled = false; yes.textContent = "Supprimer définitivement"; }
+    });
+    row.append(no, yes); box.append(inp, row); inp.focus();
+  }
+
   function render() {
     tiles();
+    const susN = rows.length ? suspects().length : 0;
+    const fb = $("fSuspect"); if (fb) fb.textContent = susN ? "À trier (" + susN + ")" : "À trier";
+    const tbBtn = $("triageBtn"); if (tbBtn) tbBtn.textContent = susN ? "Triage testeurs (" + susN + ")" : "Triage testeurs";
+    if (!$("triagePanel").hidden) drawTriage();
     const q = $("q").value.trim().toLowerCase(), tests = $("tests").checked;
     const view = rows.filter(({ a, s }) => {
       if (!tests && s.test && s.kind !== "free") return false;
       if (filter === "pro" && !["pro", "trial", "gift"].includes(s.kind)) return false;
       if (filter === "free" && s.kind !== "free") return false;
       if (filter === "ended" && s.kind !== "ended") return false;
+      if (filter === "suspect" && !suspect({ a, s })) return false;
       return !q || (a.email || "").toLowerCase().includes(q) || a.id.includes(q);
     }).sort((x, y) => x.s.order - y.s.order || new Date(y.a.created_at) - new Date(x.a.created_at));
     const tb = $("rows"); tb.textContent = "";
     if (!view.length) { const tr = el("tr"); const td = el("td", "empty", rows.length ? "Aucun compte ne correspond." : "Aucun compte."); td.colSpan = 6; tr.append(td); tb.append(tr); return; }
     for (const r of view) {
       const { a, s } = r, tr = el("tr"); tr.tabIndex = 0;
-      const c1 = el("td"); c1.append(el("div", "email", a.email || "(sans e-mail)"), el("div", "sub", (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p).join(" · ")));
+      const sus = suspect(r);
+      const c1 = el("td"); const name = el("div", "email", a.email || "(sans e-mail)");
+      if (sus) name.append(el("span", "chip warn", "à trier"));
+      c1.append(name, el("div", "sub", (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p).join(" · ")));
       const c2 = el("td"); c2.append(el("span", "pill " + s.pill, s.state));
       const c3 = el("td"); c3.append(el("div", null, s.plan)); if (s.store) { const st = el("div", "sub", s.store); if (s.test) st.append(el("span", "chip", "test")); c3.append(st); }
       const c4 = el("td", null, s.date);
@@ -710,6 +842,10 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 
   document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
   $("q").addEventListener("input", render); $("tests").addEventListener("change", render);
+  $("triageBtn").onclick = openTriage;
+  $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); drawTriage(); };
+  $("triageNone").onclick = () => { triagePick = new Set(); drawTriage(); };
+  $("triageDelete").onclick = triageAskDelete;
 
   // ---- Utilisation (PostHog, anonymous totals) ----
   let usage = null;
