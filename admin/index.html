@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v+AF0V9LjMC7qb4XmuN4INMOROBwPIVGvZzen0ZkMaQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C4Gd+oRW2Uk3vcZPjY6J3DmlrtUFvr78hfuRt5JWJg8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -145,6 +145,9 @@ tbody tr:first-child td{border-top:0}
 .alert .n small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .alert .fix,.ptbl .fix{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:6px;padding:1px 7px}
 .alert a{color:var(--signal);font-size:12.5px}
+.alert .go{align-self:center;padding:6px 12px;font-size:13px;border-radius:999px}
+.todo{margin-bottom:14px}.todo .alert{grid-template-columns:auto 1fr auto}
+.tile .sub{font-size:12px;color:var(--soft);margin-top:4px}
 .ptbl{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}.ptbl td,.ptbl th{padding:8px 10px}.ptbl tbody tr{cursor:default}
 .ptbl td{border-top:1px solid var(--line);vertical-align:top}.ptbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto;margin:0 -4px}
@@ -152,55 +155,14 @@ tbody tr:first-child td{border-top:0}
 .funnel .track{height:22px;background:var(--chip);border-radius:7px;overflow:hidden}.funnel .fill{height:100%;background:var(--signal);border-radius:7px;opacity:.85}
 .funnel b{font-variant-numeric:tabular-nums}.funnel .drop{grid-column:2/4;font-size:12px;color:var(--bad);margin:-6px 0 0}
 .tile.bad b{color:var(--bad)}.tile.good b{color:var(--ok)}
-/* Réglages: one hero that says if RevenueCat is clean, one button, then a short state list */
-.rc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:12px;margin-bottom:12px}
-.rc .txt{padding:26px 22px 20px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.rc h1{font:800 clamp(32px,3.6vw,48px)/1.02 "Mona Display",var(--sans);letter-spacing:-.025em;margin:0}
-.rc h1 em{font-style:normal;color:var(--signal)}
-.rc .lead{margin:0;color:var(--soft);font-size:15.5px;max-width:40ch}
-.rc .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:10px}
-.rc .meta{font-size:12.5px;color:var(--soft);display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+/* Réglages: services state, then the outside consoles */
 button.pp{border-radius:999px;padding:13px 24px;font-size:15px}
-button.primary.pp{box-shadow:0 12px 26px -12px var(--signal)}button.primary.pp:hover{filter:brightness(1.06)}
 button.link{border:0;background:none;color:var(--soft);padding:6px 8px;font-weight:600;border-radius:999px}
 button.link:hover{color:var(--ink);background:var(--chip)}
-.meta button.link{padding:2px 6px;font-size:12.5px;color:var(--ink)}
 button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.ask{display:flex;flex-direction:column;gap:12px;background:var(--bad-soft);border-radius:20px;padding:16px 18px;margin-top:auto;color:var(--bad)}
-.ask b{font-size:16px}.ask span{font-size:14px;opacity:.9}.ask .row{gap:8px}
-.art{position:relative;border-radius:20px;overflow:hidden;min-height:268px;display:grid;place-items:center;isolation:isolate;color:#fff;
-  background:radial-gradient(120% 80% at 85% 110%,#ff4d00 0,rgba(255,77,0,0) 60%),radial-gradient(90% 70% at 0% 0%,#ffd9bf 0,rgba(255,217,191,0) 70%),linear-gradient(160deg,#fbeee4 0%,#f7c9a6 55%,#f08a4b 100%)}
-.art .rib{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.gauge{position:relative;width:176px;height:176px;filter:drop-shadow(0 18px 30px rgba(120,40,0,.3))}
-.gauge::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,#ff7a3d 0%,#d23e00 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
-.gauge>svg{position:relative;width:100%;height:100%;transform:rotate(-90deg)}
-.gauge circle{fill:none;stroke-width:10;stroke-linecap:round}
-.gauge .tr{stroke:rgba(255,255,255,.28)}.gauge .arc{stroke:#fff;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
-.gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-shadow:0 2px 14px rgba(120,30,0,.3)}
-.gauge .mid b{font:800 52px/1 "Mona Display",var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.gauge .mid span{font-size:13px;font-weight:600;margin-top:4px;opacity:.95}
-.art.load .gauge>svg{animation:spin 1.1s linear infinite}
-.art .cap{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1b1916;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;box-shadow:0 12px 26px -14px rgba(80,20,0,.5)}
-.art .cap:empty{display:none}
-.art .cursor{position:absolute;right:20%;top:16%;width:28px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
-@media (prefers-color-scheme:dark){.art{filter:saturate(1.05) brightness(.92)}}
-.pick{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
-.grp{border-radius:16px;background:var(--bg);overflow:hidden}
-.grp>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
-.grp>summary::-webkit-details-marker{display:none}
-.grp>summary .t{flex:1;min-width:0}.grp>summary .t b{display:block;font-size:14.5px}.grp>summary .t span{color:var(--soft);font-size:12.5px}
-.grp>summary .n{font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;color:var(--soft)}
-.grp>summary .chev{transition:transform .2s;color:var(--soft);display:grid}.grp[open]>summary .chev{transform:rotate(90deg)}
-.grp .items{display:flex;flex-direction:column;max-height:340px;overflow-y:auto;padding:0 6px 6px}
-.item{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;font-size:13.5px}
-.item:hover{background:var(--panel)}
-.item label{display:contents;cursor:pointer}
-.item input,.grp>summary input{width:18px;height:18px;accent-color:var(--signal);margin:0}
-.item .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plat{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel);color:var(--soft);white-space:nowrap}
-.item .why{font-size:12px;font-weight:600;color:var(--ok)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.lnk{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+.lnk:hover{border-color:var(--signal)}.lnk b{font-size:14px}.lnk span{font-size:12.5px;color:var(--soft)}
 .state{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:8px 22px}
 .state>div{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:14.5px}
 .state>div:first-child{border-top:0}
@@ -208,23 +170,25 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .state span:last-child{color:var(--soft);font-size:13px;text-align:right}
 .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (max-width:760px){.rc{grid-template-columns:1fr;border-radius:24px;padding:10px}.art{order:-1;min-height:220px}.gauge{width:150px;height:150px}.gauge .mid b{font-size:44px}.rc .txt{padding:14px 10px 10px}
-  .rc .acts button.pp{flex:1 1 auto}.item{grid-template-columns:auto auto minmax(0,1fr)}.item>.sub,.item>.why{grid-column:3;margin-top:-6px}.state{padding:4px 16px}}
-.triage{background:var(--panel);border:1px solid rgba(255,90,20,.25);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
-.triage h3{margin:0;font-size:16px}.triage .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.55}
+.panel .state{border:0;border-radius:0;padding:0}
+.triage{background:var(--panel);border:1px solid rgba(255,90,20,.25);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.triage h3{margin:0;font-size:16px}.triage .sub{color:var(--soft);font-size:13px;margin-top:4px;line-height:1.55}
 .triage .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .triage .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.triage .list{margin-top:12px;max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+.triage .list{margin-top:12px;max-height:520px;overflow:auto;border-top:1px solid var(--line)}
 .triage .trow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .triage .trow label{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;cursor:pointer}
-.triage .trow input{margin-top:3px}
+.triage .trow input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--signal)}
 .triage .meta{min-width:0}.triage .meta b{display:block;font-size:13px;font-weight:600;word-break:break-word}
-.triage .meta span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.triage .meta span{display:block;color:var(--soft);font-size:12px;margin-top:2px}
 .triage .reasons{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .triage .reason{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,90,20,.08);color:#a33800;border:1px solid rgba(255,90,20,.18)}
 .chip.warn{background:rgba(255,90,20,.08);color:#a33800;border-color:rgba(255,90,20,.18)}
-.triage .confirm{margin-top:12px;padding:14px;border-radius:14px;background:var(--orange-soft);border:1px solid rgba(255,90,20,.18)}
+.triage .confirm{margin-top:12px;padding:14px;border-radius:14px;background:var(--signal-soft);border:1px solid rgba(255,90,20,.18)}
 .triage .confirm input{margin-top:8px;max-width:320px}
+.triage .sect{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:14px 0 4px;border-bottom:1px solid var(--line)}
+.triage .sect span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.triage .tres{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ok-soft);color:var(--ink);font-size:14px}.triage .tres.bad{background:var(--bad-soft)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -323,6 +287,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   <section id="subs">
   <div id="warn" class="notice" hidden></div>
   <div class="tiles" id="tiles"></div>
+  <div class="panel todo"><h2>À faire</h2><div class="alerts" id="todo"></div></div>
   <div class="bar">
     <input id="q" type="search" placeholder="Chercher un e-mail ou un identifiant" autocomplete="off">
     <div class="seg" role="group" aria-label="Filtrer">
@@ -338,8 +303,8 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   <div id="triagePanel" class="triage" hidden>
     <div class="head">
       <div>
-        <h3>Comptes à trier</h3>
-        <div class="sub" id="triageLead">Comptes gratuits sans signe d'usage réel (jamais vus par RevenueCat, jamais reconnectés, e-mail non confirmé…). Aucun abonnement/achat de prod, aucun compte protégé. Les plus sûrs sont présélectionnés. Rien n'est supprimé automatiquement.</div>
+        <h3>Triage testeurs</h3>
+        <div class="sub" id="triageLead">Comptes et installations de test. Supprimés partout : MouseOS, RevenueCat et PostHog. Jamais un abonné, un Pro ni un compte protégé.</div>
       </div>
       <div class="sub" id="triageCount"></div>
     </div>
@@ -349,6 +314,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       <button id="triageDelete" type="button" class="danger pp" disabled>Supprimer la sélection</button>
     </div>
     <div id="triageConfirm" class="confirm" hidden></div>
+    <div id="triageResult" class="sub tres" hidden></div>
     <div id="triageList" class="list"></div>
   </div>
   <div class="tbl"><table>
@@ -357,23 +323,9 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   </table></div>
   </section>
   <section id="settings" hidden>
-  <div class="rc">
-    <div class="txt">
-      <div class="eyebrow"><i></i>RevenueCat</div>
-      <h1 id="rcTitle">Vérification…</h1>
-      <p class="lead" id="rcLead">On compare tes comptes MouseOS et RevenueCat.</p>
-      <div class="acts" id="rcActs"></div>
-      <div class="meta"><span id="sWhen">Vérification en cours</span><span>·</span><button type="button" class="link" id="rcCheck">Revérifier</button></div>
-    </div>
-    <div class="art load" id="rcArt" aria-hidden="true">
-      <svg class="rib" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice"><path d="M-40 520 C 120 380, 220 700, 380 560 S 560 300, 660 420" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" opacity=".5"/><path d="M-40 560 C 120 420, 220 740, 380 600 S 560 340, 660 460" fill="none" stroke="#ff4d00" stroke-width="30" stroke-linecap="round" opacity=".8"/></svg>
-      <div class="gauge"><svg viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="66"/><circle class="arc" id="rcArc" cx="80" cy="80" r="66"/></svg><div class="mid"><b id="rcBig"></b><span id="rcSmall"></span></div></div>
-      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.6L9.4 18z" fill="#1e1f1f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <div class="cap" id="rcCap"></div>
-    </div>
-  </div>
-  <div class="pick" id="rcOut" hidden></div>
-  <div class="state" id="sState"></div>
+  <div class="panel" style="margin-bottom:12px"><h2>Services</h2><div class="state" id="sState"></div>
+    <div class="note">Tout ce dont l'admin a besoin pour marcher. <button type="button" class="link" id="sCheck">Revérifier</button></div></div>
+  <div class="panel"><h2>Raccourcis</h2><div class="links" id="sLinks"></div></div>
   </section>
 </main>
 
@@ -480,7 +432,8 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     finally { $("go").disabled = false; }
   });
   $("out").onclick = async () => { try { await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access } }); } catch (_) {} signOut(); };
-  $("reload").onclick = () => { load(); if (!$("usage").hidden) loadUsage(); else usage = null; };
+  // Actualiser: everything again (accounts, PostHog, RevenueCat-only installs), redrawn where it is shown
+  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; load(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); };
 
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
@@ -529,24 +482,90 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       $("warn").textContent = !data.revenuecat ? "RevenueCat n'est pas encore branché : ajoute la clé REVENUECAT_SECRET_KEY dans Supabase (Edge Functions → Secrets). Les comptes s'affichent, les abonnements non."
         : "RevenueCat a refusé : " + rcErr + "." + hint;
       render();
+      // the main screen's pulse and to-do also read PostHog and the RevenueCat-only installs: fetched behind
+      if (!usage) ensureUsage().then(() => { render(); if (settingsLoaded) drawState(); });
+      if (!inst && !instLoading) loadInstalls();
     } catch (e) { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); }
     finally { $("reload").disabled = false; $("reload").textContent = "Actualiser"; }
   }
 
+  // ---- Main screen: the pulse (tiles) and what needs me now (À faire), from the accounts, RevenueCat and PostHog ----
+  const money = (m) => (m.value || 0).toLocaleString("fr-FR", { style: "currency", currency: m.unit === "$" ? "USD" : "EUR" });
   function tiles() {
     const t = $("tiles"); t.textContent = "";
-    const real = rows.filter((r) => !r.s.test);
-    const week = rows.filter((r) => Date.now() - new Date(r.a.created_at) < 7 * 864e5).length;
+    const real = rows.filter((r) => !r.s.test), day = 864e5;
+    const week = rows.filter((r) => Date.now() - new Date(r.a.created_at) < 7 * day).length;
     const m = {}; for (const x of (data.metrics || [])) m[x.id] = x;
-    const items = [["Comptes", rows.length, ""], ["Nouveaux sur 7 jours", week, ""], ["Pro payants", real.filter((r) => r.s.kind === "pro").length, "hl"],
-                   ["En essai", real.filter((r) => r.s.kind === "trial").length, ""], ["Pro offerts", rows.filter((r) => r.s.kind === "gift").length, ""]];
-    if (m.mrr) items.push(["Revenu mensuel (MRR)", (m.mrr.value || 0).toLocaleString("fr-FR", { style: "currency", currency: m.mrr.unit === "$" ? "USD" : "EUR" }), "hl"]);
-    if (m.revenue) items.push(["Revenu 28 jours", (m.revenue.value || 0).toLocaleString("fr-FR", { style: "currency", currency: m.revenue.unit === "$" ? "USD" : "EUR" }), ""]);
-    for (const [l, v, c] of items) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); t.append(d); }
+    const u = usage && usage.posthog ? usage : null, a = u ? ok(u.active)[0] || [0, 0, 0, 0] : null, h = u ? ok(u.health)[0] : null;
+    const trend = a && a[2] ? Math.round(100 * (a[1] - a[2]) / a[2]) : null;
+    const items = [
+      ["Actifs aujourd'hui", a ? a[0] : "…", "", "appareils qui ont ouvert l'app"],
+      ["Actifs sur 7 jours", a ? a[1] : "…", "", trend == null ? "" : (trend >= 0 ? "+" : "") + trend + " % vs semaine d'avant"],
+      ["Nouveaux comptes, 7 jours", week, "", rows.length + " comptes en tout"],
+      ["Pro payants", real.filter((r) => r.s.kind === "pro").length, "hl", [real.filter((r) => r.s.kind === "trial").length + " en essai", rows.filter((r) => r.s.kind === "gift").length + " offerts"].join(" · ")],
+    ];
+    if (m.mrr) items.push(["Revenu mensuel (MRR)", money(m.mrr), "hl", m.revenue ? money(m.revenue) + " sur 28 jours" : ""]);
+    if (h && h[0]) { const free = Math.round(100 * Math.max(0, h[0] - h[1]) / h[0]); items.push(["Sans plantage, 7 jours", free + " %", free >= 99 ? "good" : free >= 95 ? "" : "bad", h[1] + " appareil" + (h[1] > 1 ? "s" : "") + " sur " + h[0] + " ont planté"]); }
+    for (const [l, v, c, sub] of items) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); if (sub) d.append(el("div", "sub", sub)); t.append(d); }
+    todo();
+  }
+  // A crash fixed in a released version: [true if no event comes from a version after the fix, note]
+  function fixedNote(x) {
+    const vs = [...x.vs].sort(vcmp), fix = Object.entries(FIXED).find(([k]) => x.top.startsWith(k));
+    return fix && vcmp(vs[vs.length - 1], fix[1][0]) <= 0 ? fix[1][1] : "";
+  }
+  function todo() {
+    const box = $("todo"); box.textContent = ""; const list = [], day = 864e5, now = Date.now();
+    const add = (lvl, title, sub, n, unit, label, fn) => list.push({ lvl, title, sub, n, unit, label, fn });
+    const real = rows.filter((r) => !r.s.test);
+    if (data && (!data.revenuecat || data.revenuecat_error)) add("bad", "RevenueCat ne répond pas", "Les abonnements affichés peuvent être faux. Détail en haut de page.", "", "", "Réglages", () => tab("settings"));
+    if (usage && !usage.posthog) add("bad", "PostHog n'est pas branché", "Pas de statistiques ni de plantages.", "", "", "Réglages", () => tab("settings"));
+    const fail = real.filter((r) => r.s.state === "Paiement en échec");
+    if (fail.length) add("bad", plural(fail.length, "paiement en échec", "paiements en échec"), fail.map((r) => r.a.email).slice(0, 3).join(", ") + " · le store réessaie, Pro coupé à la fin", fail.length, "abonnés", "Voir", () => open(fail[0]));
+    if (usage && usage.posthog) {
+      for (const x of crashGroups()) {
+        if (!x.w || fixedNote(x)) continue;
+        const name = x.type.split(".").pop(), where = SCREEN[x.file] || [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || TYPE(x.type);
+        add("bad", "Plantage : " + where, [plats([...x.ps]), "versions " + [...x.vs].sort(vcmp).join(", "), x.w + " fois cette semaine", "dernière fois " + when(x.t1)].join(" · "), x.u, "appareils", "Voir", () => tab("usage"));
+      }
+      const ld = {}; for (const [ev, u, u7, c, w] of ok(usage.linkdev)) ld[ev] = { u, u7, c, w };
+      if (ld.purchase_failed && ld.purchase_failed.w) add("bad", "Achats échoués cette semaine", plural(ld.purchase_failed.w, "échec", "échecs") + " en 7 jours", ld.purchase_failed.u7, "appareils", "Voir", () => tab("usage"));
+      if (ld.computer_not_found && ld.computer_not_found.u7) add("warn", "Téléphones qui ne trouvent pas leur ordinateur", plural(ld.computer_not_found.w, "fois", "fois") + " en 7 jours : app pas installée sur l'ordi, ou autre Wi-Fi", ld.computer_not_found.u7, "appareils", "Voir", () => tab("usage"));
+      if (ld.computer_link_failed && ld.computer_link_failed.u7) add("warn", "Connexions qui échouent", ld.computer_link_failed.w + " fois en 7 jours", ld.computer_link_failed.u7, "appareils", "Voir", () => tab("usage"));
+      for (const [p, st, u] of ok(usage.perms)) if (st !== "granted") add("warn", "Contrôle pas autorisé sur " + (PLAT[p] || p), "Ordinateurs qui n'ont toujours pas donné la permission de bouger la souris", u, "ordinateurs", "Voir", () => tab("usage"));
+    }
+    const gifts = real.filter((r) => r.s.kind === "gift").map((r) => ({ r, e: (r.a.entitlements || []).find((x) => x.id === "entl7e0d8aa72d") })).filter(({ e }) => e && e.expires_at && e.expires_at - now < 7 * day && e.expires_at > now);
+    if (gifts.length) add("warn", plural(gifts.length, "Pro offert finit cette semaine", "Pro offerts finissent cette semaine"), gifts.map(({ r, e }) => r.a.email + " (" + fmt(e.expires_at) + ")").slice(0, 3).join(", "), gifts.length, "comptes", "Prolonger", () => open(gifts[0].r));
+    const trials = real.filter((r) => r.s.kind === "trial");
+    if (trials.length) add("", plural(trials.length, "essai en cours", "essais en cours"), trials.map((r) => r.a.email + " · " + r.s.date).slice(0, 3).join(", "), trials.length, "essais", "Voir", () => open(trials[0]));
+    const nTri = suspects().length + (inst ? inst.go.length : 0);
+    if (nTri) add("warn", plural(nTri, "élément à trier", "éléments à trier"), [suspects().length ? plural(suspects().length, "compte de test", "comptes de test") : "", inst && inst.go.length ? plural(inst.go.length, "installation sans compte", "installations sans compte") : ""].filter(Boolean).join(" · "), nTri, "à trier", "Trier", () => { if ($("triagePanel").hidden) openTriage(); $("triagePanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    const today = rows.filter((r) => now - new Date(r.a.created_at) < day);
+    if (today.length) add("ok", plural(today.length, "nouveau compte aujourd'hui", "nouveaux comptes aujourd'hui"), today.map((r) => r.a.email).slice(0, 3).join(", "), today.length, "comptes", "Voir", () => open(today[0]));
+    if (!usage) add("", "Statistiques en cours de chargement…", "Plantages, connexions et permissions arrivent dans un instant.", "", "", "", null);
+    const order = { bad: 0, warn: 1, "": 2, ok: 3 };
+    list.sort((a, b) => order[a.lvl] - order[b.lvl]);
+    if (!list.some((x) => x.lvl === "bad" || x.lvl === "warn") && usage) list.unshift({ lvl: "ok", title: "Rien d'urgent", sub: "Pas de plantage cette semaine, pas de paiement en échec, rien à trier.", n: "", unit: "" });
+    for (const x of list) {
+      const a = el("div", "alert " + x.lvl), mid = el("div"); mid.append(el("b", null, x.title)); if (x.sub) mid.append(el("div", "sub", x.sub));
+      const right = el("div"); right.style.display = "flex"; right.style.gap = "12px"; right.style.alignItems = "center";
+      // "1 appareil", "2 appareils": the unit is written plural and made singular for one
+      if (x.n !== "" && x.n != null) { const n = el("div", "n", String(x.n)); n.append(el("small", null, x.n > 1 ? x.unit : x.unit.replace(/s\b/g, ""))); right.append(n); }
+      if (x.fn) right.append(btn("go", x.label, x.fn));
+      a.append(el("span", "dot"), mid, right); box.append(a);
+    }
   }
 
   // ---- triage: likely Google Play tester junk accounts (real signals only, never auto-deleted) ----
   let triagePick = new Set();
+  // RevenueCat customers with no MouseOS account (installs that never signed in: store robots, debug builds)
+  let inst = null, instPick = new Set(), instLoading = null;
+  function loadInstalls() {
+    return instLoading = instLoading || api("rc_orphans").then((r) => {
+      inst = { go: r.orphans.filter((o) => !o.keep), kept: r.orphans.filter((o) => o.keep), totals: r.totals, services: r.services };
+      instPick = new Set(inst.go.map((o) => o.id)); render();
+    }).catch((e) => { inst = { error: e.message, go: [], kept: [] }; render(); }).finally(() => { instLoading = null; });
+  }
   function suspect(r) {
     const { a, s } = r;
     if (a.id === ADMIN_ID || a.id === REVIEW) return null;
@@ -574,10 +593,11 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     const list = suspects();
     const box = $("triageList"), count = $("triageCount"), del = $("triageDelete");
     box.textContent = "";
-    count.textContent = list.length ? plural(list.length, "compte suspect", "comptes suspects") : "Aucun compte suspect";
     // keep only ids that are still suspects
     triagePick = new Set([...triagePick].filter((id) => list.some((x) => x.r.a.id === id)));
-    if (!list.length) { box.append(el("div", "sub", "Rien à trier.")); del.disabled = true; $("triageConfirm").hidden = true; return; }
+    const go = inst ? inst.go : [];
+    instPick = new Set([...instPick].filter((id) => go.some((o) => o.id === id)));
+    box.append(sect("Comptes", list.length ? "créés mais jamais vraiment utilisés" : "aucun à trier"));
     for (const { r, sus } of list) {
       const row = el("div", "trow"), lab = el("label"), cb = el("input");
       cb.type = "checkbox"; cb.checked = triagePick.has(r.a.id);
@@ -591,14 +611,26 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       const openBtn = el("button", "pp", "Voir"); openBtn.type = "button"; openBtn.onclick = () => open(r);
       row.append(lab, openBtn); box.append(row);
     }
+    box.append(sect("Installations sans compte", !inst ? "vérification dans RevenueCat…" : inst.error ? "RevenueCat : " + inst.error : go.length ? "n'existent que dans RevenueCat : robots des stores, versions de debug" : "aucune"));
+    for (const o of go) {
+      const row = el("div", "trow"), lab = el("label"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = instPick.has(o.id);
+      cb.onchange = () => { cb.checked ? instPick.add(o.id) : instPick.delete(o.id); syncTriage(); };
+      const meta = el("div", "meta");
+      meta.append(el("b", null, (PLATN[o.platform] || o.platform || "Appareil") + " · installation " + o.id.slice(15, 23)));
+      meta.append(el("span", null, (o.app_version ? "version " + o.app_version + " · " : "") + "vue " + ago(o.last_seen_at) + " · jamais connectée à un compte"));
+      lab.append(cb, meta); row.append(lab); box.append(row);
+    }
+    if (inst && inst.kept.length) box.append(el("div", "sub", plural(inst.kept.length, "installation gardée", "installations gardées") + " : vue il y a moins de 24 h ou avec un achat."));
     syncTriage();
   }
+  function sect(title, line) { const d = el("div", "sect", title); d.append(el("span", null, line)); return d; }
   function syncTriage() {
     const list = suspects();
-    const del = $("triageDelete"), n = triagePick.size;
+    const del = $("triageDelete"), n = triagePick.size + instPick.size, total = list.length + (inst ? inst.go.length : 0);
     del.disabled = !n;
-    del.textContent = n ? "Supprimer " + plural(n, "compte", "comptes") : "Supprimer la sélection";
-    $("triageCount").textContent = (list.length ? plural(list.length, "compte suspect", "comptes suspects") : "Aucun compte suspect") + (n ? " · " + n + " sélectionné(s)" : "");
+    del.textContent = n ? "Supprimer " + plural(n, "élément", "éléments") : "Supprimer la sélection";
+    $("triageCount").textContent = (total ? plural(total, "élément à trier", "éléments à trier") : "Rien à trier") + (n ? " · " + n + " choisi" + (n > 1 ? "s" : "") : "");
   }
   function openTriage() {
     const opening = $("triagePanel").hidden;
@@ -607,31 +639,40 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       $("triageConfirm").hidden = true;
       if (!triagePick.size) for (const { r, sus } of suspects()) if (sus.strong) triagePick.add(r.a.id);
       drawTriage();
+      if (!inst || inst.error) loadInstalls();
     }
   }
   function triageAskDelete() {
-    const ids = [...triagePick];
-    if (!ids.length) return;
-    const box = $("triageConfirm"); box.hidden = false; box.textContent = "";
-    box.append(el("b", null, "Supprimer " + plural(ids.length, "compte", "comptes") + " ?"));
-    box.append(el("div", "sub", "Supprime les comptes Supabase + données RevenueCat + profil PostHog. Définitif. Les comptes protégés/admin et les comptes avec achat/entitlement de production seront refusés par le serveur."));
-    const inp = el("input"); inp.type = "text"; inp.placeholder = "SUPPRIMER " + ids.length; inp.autocomplete = "off";
+    const ids = [...triagePick], iids = [...instPick], n = ids.length + iids.length;
+    if (!n) return;
+    const box = $("triageConfirm"); box.hidden = false; box.textContent = ""; $("triageResult").hidden = true;
+    box.append(el("b", null, "Supprimer " + [ids.length ? plural(ids.length, "compte", "comptes") : "", iids.length ? plural(iids.length, "installation", "installations") : ""].filter(Boolean).join(" et ") + " ?"));
+    box.append(el("div", "sub", "Définitif, dans MouseOS, RevenueCat et PostHog. Le serveur refuse tout abonné, Pro ou compte protégé. Tape SUPPRIMER " + n + " pour confirmer."));
+    const inp = el("input"); inp.type = "text"; inp.placeholder = "SUPPRIMER " + n; inp.autocomplete = "off";
     const row = el("div", "row");
     const no = btn("pp", "Annuler", () => { box.hidden = true; box.textContent = ""; });
     const yes = btn("solid-bad pp", "Supprimer définitivement", async () => {
-      if (inp.value.trim() !== "SUPPRIMER " + ids.length) { toast("Tape exactement : SUPPRIMER " + ids.length); inp.focus(); return; }
+      if (inp.value.trim() !== "SUPPRIMER " + n) { toast("Tape exactement : SUPPRIMER " + n); inp.focus(); return; }
       yes.disabled = no.disabled = true; yes.innerHTML = '<span class="spin"></span> Suppression…';
+      const parts = [], bad = [];
       try {
-        const res = await api("delete_many", { ids, confirm: inp.value.trim() });
-        const parts = [plural(res.deleted || 0, "compte supprimé", "comptes supprimés")];
-        if ((res.refused || []).length) parts.push(res.refused.length + " refusé(s)");
-        if ((res.failed || []).length) parts.push(res.failed.length + " en échec");
-        toast(parts.join(" · "));
-        triagePick = new Set();
-        box.hidden = true; box.textContent = "";
-        await load();
-        if (!$("triagePanel").hidden) drawTriage();
-      } catch (e) { toast(e.message); yes.disabled = no.disabled = false; yes.textContent = "Supprimer définitivement"; }
+        if (ids.length) {
+          const res = await api("delete_many", { ids, confirm: "SUPPRIMER " + ids.length });
+          parts.push(plural(res.deleted || 0, "compte supprimé", "comptes supprimés"));
+          if ((res.refused || []).length) bad.push(plural(res.refused.length, "compte refusé (abonné, Pro ou protégé)", "comptes refusés (abonnés, Pro ou protégés)"));
+          if ((res.failed || []).length) bad.push(plural(res.failed.length, "compte en échec", "comptes en échec") + " : " + res.failed[0].error);
+        }
+        if (iids.length) {
+          const res = await api("rc_clean", { ids: iids });
+          parts.push(plural(res.deleted || 0, "installation supprimée", "installations supprimées"));
+          if ((res.failed || []).length) bad.push(plural(res.failed.length, "installation en échec", "installations en échec") + " : " + res.failed[0].error);
+        }
+      } catch (e) { bad.push(e.message); }
+      // the result stays on screen, read back from RevenueCat and Supabase, not just a toast that disappears
+      triagePick = new Set(); box.hidden = true; box.textContent = "";
+      const out = $("triageResult"); out.hidden = false; out.className = "sub tres" + (bad.length ? " bad" : ""); out.textContent = parts.concat(bad).join(" · ") || "Rien n'a été supprimé.";
+      inst = null; await Promise.all([load(), loadInstalls()]);
+      if (!$("triagePanel").hidden) drawTriage();
     });
     row.append(no, yes); box.append(inp, row); inp.focus();
   }
@@ -640,7 +681,8 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     tiles();
     const susN = rows.length ? suspects().length : 0;
     const fb = $("fSuspect"); if (fb) fb.textContent = susN ? "À trier (" + susN + ")" : "À trier";
-    const tbBtn = $("triageBtn"); if (tbBtn) tbBtn.textContent = susN ? "Triage testeurs (" + susN + ")" : "Triage testeurs";
+    const tN = susN + (inst ? inst.go.length : 0);
+    const tbBtn = $("triageBtn"); if (tbBtn) tbBtn.textContent = tN ? "Triage testeurs (" + tN + ")" : "Triage testeurs";
     if (!$("triagePanel").hidden) drawTriage();
     const q = $("q").value.trim().toLowerCase(), tests = $("tests").checked;
     const view = rows.filter(({ a, s }) => {
@@ -736,31 +778,30 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     z.append(ci, del); d.append(z);
     $("drawer").hidden = false; close.focus();
   }
-  // ---- Réglages: RevenueCat kept clean ----
+  // ---- Réglages: is everything plugged in, who is protected, and the outside consoles one click away ----
   const ADMIN_ID = "3a52d7fd-e8c7-4892-a053-25dfa80c42c9";
   const PLATN = { android: "Android", iOS: "iPhone", ios: "iPhone", macOS: "Mac", null: "–" };
   const plural = (k, one, many) => k + " " + (k > 1 ? many : one);
-  const ICON_OK = '<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-  const RING = 2 * Math.PI * 66;
-  let checkedAt = 0, settingsLoaded = false, last = null;
   const btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
-  function hero(kind, title, em, lead, big, small, frac, cap) {
-    const t = $("rcTitle"); t.textContent = title + " "; if (em) t.append(el("em", null, em));
-    $("rcLead").textContent = lead; $("rcArt").className = "art " + kind;
-    const arc = $("rcArc"); arc.style.strokeDasharray = RING; arc.style.strokeDashoffset = RING * (1 - frac);
-    const b = $("rcBig"); b.textContent = ""; if (big === "ok") b.innerHTML = ICON_OK; else b.textContent = big;
-    $("rcSmall").textContent = small; $("rcCap").textContent = cap || "";
-  }
-  function settingsWhen() { if (checkedAt) $("sWhen").textContent = "Vérifié " + ago(checkedAt).replace("il y a 1 min", "à l'instant"); }
-  setInterval(settingsWhen, 30000);
-  function drawState(r) {
+  let settingsLoaded = false;
+  const LINKS = [
+    ["RevenueCat", "Abonnements et revenus", "https://app.revenuecat.com/projects/07f52351/overview"],
+    ["Supabase", "Comptes et fonctions", "https://supabase.com/dashboard/project/jibdmooeeldffnxwuyxi/auth/users"],
+    ["PostHog", "Statistiques", "https://eu.posthog.com/project/353979"],
+    ["Plantages", "PostHog, suivi des erreurs", "https://eu.posthog.com/project/353979/error_tracking"],
+    ["Google Play", "Console, avis, versions", "https://play.google.com/console"],
+    ["App Store", "App Store Connect, TestFlight", "https://appstoreconnect.apple.com/apps"],
+    ["Bêta", "Inscriptions bêta", "https://beta.mouseos.app/admin"],
+  ];
+  function drawState() {
     const acc = (data && data.accounts) || [], byId = (id) => (acc.find((a) => a.id === id) || {}).email;
-    const unseen = acc.filter((a) => !a.seen && !a.error);
-    const s = r && r.services;
+    const unseen = acc.filter((a) => !a.seen && !a.error), rcErr = data && data.revenuecat_error;
+    const u = usage, t = inst && inst.totals;
     const rows = [
       ["", "Supabase", "Comptes et connexion"],
-      [s ? (s.revenuecat ? "" : "off") : "", "RevenueCat", s ? (s.revenuecat ? "Clé acceptée" : "Clé refusée") : "…"],
-      [s ? (s.posthog ? "" : "off") : "", "PostHog", s ? (s.posthog ? "Statistiques branchées" : "Clé absente") : "…"],
+      [!data ? "" : !data.revenuecat || rcErr ? "off" : "", "RevenueCat", !data ? "…" : !data.revenuecat ? "Clé absente" : rcErr ? "Clé refusée" : "Clé acceptée"],
+      [!u ? "" : u.posthog ? "" : "off", "PostHog", !u ? "…" : u.posthog ? "Statistiques branchées" : "Clé absente"],
+      [t ? (inst.go.length ? "warn" : "") : "", "Comptes ↔ RevenueCat", t ? plural(t.linked, "client relié", "clients reliés") + " sur " + t.rc_customers + (inst.go.length ? " · " + inst.go.length + " à trier" : "") : "…"],
       ["", "Double authentification", "Active"],
       ["", "Comptes protégés", "Toi et " + (byId(REVIEW) || "review@mouseos.app")],
     ];
@@ -769,73 +810,12 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     for (const [k, n, v] of rows) { const d = el("div"), i = el("i"); if (k) i.className = k; d.append(i, el("span", null, n), el("span", null, v)); st.append(d); }
   }
   async function settingsLoad() {
-    settingsLoaded = true; drawState(null);
-    const c = $("rcCheck"); c.disabled = true; $("rcActs").textContent = ""; $("rcOut").hidden = true;
-    hero("load", "Vérification…", "", "On compare tes comptes MouseOS et RevenueCat.", "", "", .25, "");
-    try {
-      const r = await api("rc_orphans");
-      checkedAt = Date.now(); settingsWhen(); drawState(r);
-      const go = r.orphans.filter((o) => !o.keep), kept = r.orphans.filter((o) => o.keep), t = r.totals;
-      last = { go, kept, pick: new Set(go.map((o) => o.id)) };
-      const frac = t.rc_customers ? (t.rc_customers - go.length) / t.rc_customers : 1, cap = plural(t.linked, "client relié", "clients reliés") + " sur " + t.rc_customers;
-      if (!go.length) {
-        hero("ok", "Tout est", "propre.", kept.length ? (kept.length > 1 ? kept.length + " clients récents sont gardés le temps de voir s'ils se connectent." : "1 client récent est gardé le temps de voir s'il se connecte.") : "Chaque client RevenueCat a son compte MouseOS.", "ok", "", 1, cap);
-      } else {
-        const old = go.filter((o) => !o.anonymous).length, anon = go.length - old;
-        const parts = []; if (old) parts.push(plural(old, "ancien compte", "anciens comptes")); if (anon) parts.push(plural(anon, "installation jamais connectée", "installations jamais connectées"));
-        hero("", plural(go.length, "client", "clients"), "en trop.", parts.join(" et ") + ". Aucun abonné.", String(go.length), "en trop", frac, cap);
-      }
-      drawOrphans();
-    } catch (e) {
-      hero("", "Vérification", "impossible.", e.message, "!", "", 0, "");
-      $("rcActs").append(btn("primary pp", "Réessayer", settingsLoad));
-    } finally { c.disabled = false; }
+    settingsLoaded = true; drawState();
+    const lk = $("sLinks"); if (!lk.childNodes.length) for (const [n, d, h] of LINKS) { const a = el("a", "lnk"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, n + " ↗"), el("span", null, d)); lk.append(a); }
+    const c = $("sCheck"); c.disabled = true;
+    inst = null; await Promise.all([ensureUsage(), loadInstalls()]); drawState(); c.disabled = false;
   }
-  function drawOrphans() {
-    const { go, kept, pick } = last, out = $("rcOut"), acts = $("rcActs"); out.textContent = ""; acts.textContent = "";
-    if (!go.length && !kept.length) return;
-    const del = btn("primary pp", "", ask), more = btn("link", "", () => { out.hidden = !out.hidden; sync(); });
-    if (!go.length) more.onclick = () => { out.hidden = !out.hidden; more.textContent = out.hidden ? "Voir les gardés" : "Masquer"; };
-    function sync() {
-      del.textContent = pick.size === go.length ? "Tout nettoyer" : "Supprimer " + plural(pick.size, "client", "clients"); del.disabled = !pick.size;
-      more.textContent = out.hidden ? "Choisir" : pick.size + " sur " + go.length + " choisis";
-      out.querySelectorAll("summary input").forEach((c) => { const n = c._ids.filter((x) => pick.has(x)).length; c.checked = n === c._ids.length; c.indeterminate = n > 0 && n < c._ids.length; });
-    }
-    const row = (o, box) => {
-      const it = el("div", "item"), lab = el("label");
-      if (box) { const c = el("input"); c.type = "checkbox"; c.checked = pick.has(o.id); c.onchange = () => { c.checked ? pick.add(o.id) : pick.delete(o.id); sync(); }; lab.append(c); } else lab.append(el("span"));
-      lab.append(el("span", "plat", PLATN[o.platform] || o.platform || "–"), el("span", "mono", o.anonymous ? "Installation " + o.id.slice(15, 23) : o.id));
-      it.append(lab, box ? el("span", "sub", (o.app_version ? o.app_version + " · " : "") + "vu " + ago(o.last_seen_at)) : el("span", "why", ({ paid: "A payé ou a le Pro", recent: "Vu il y a moins de 24 h" })[o.keep]));
-      return it;
-    };
-    const group = (title, line, list, box, open) => {
-      if (!list.length) return;
-      const d = el("details", "grp"), sm = el("summary"); d.open = open;
-      if (box) { const c = el("input"); c.type = "checkbox"; c._ids = list.map((o) => o.id); c.onclick = (e) => e.stopPropagation(); c.onchange = () => { for (const id of c._ids) c.checked ? pick.add(id) : pick.delete(id); d.querySelectorAll(".item input").forEach((x) => x.checked = c.checked); sync(); }; sm.append(c); }
-      const t = el("div", "t"); t.append(el("b", null, title), el("span", null, line));
-      const chev = el("span", "chev"); chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>';
-      sm.append(t, el("span", "n", String(list.length)), chev); d.append(sm);
-      const items = el("div", "items"); for (const o of list) items.append(row(o, box)); d.append(items); out.append(d);
-    };
-    group("Anciens comptes", "Compte MouseOS supprimé avant le back office.", go.filter((o) => !o.anonymous), true, true);
-    group("Installations jamais connectées", "Robots de test des stores, versions de debug.", go.filter((o) => o.anonymous), true, go.length < 12);
-    group("Gardés", "Jamais supprimés : abonnés, Pro, ou vus il y a moins de 24 h.", kept, false, !go.length);
-    if (go.length) acts.append(del);
-    acts.append(more);
-    if (!go.length) { more.textContent = "Voir les gardés"; return; }
-    sync();
-    function ask() {
-      acts.textContent = ""; const a = el("div", "ask");
-      a.append(el("b", null, "Supprimer " + plural(pick.size, "client", "clients") + " de RevenueCat ?"), el("span", null, "C'est définitif. Aucun abonné n'est touché."));
-      const r = el("div", "row"), no = btn("pp", "Annuler", drawOrphans), yes = btn("solid-bad pp", "Oui, supprimer", async () => {
-        yes.disabled = no.disabled = true; yes.innerHTML = '<span class="spin"></span> Suppression…';
-        try { const res = await api("rc_clean", { ids: [...pick] }); toast(plural(res.deleted, "client supprimé", "clients supprimés") + (res.failed.length ? ", " + res.failed.length + " en échec" : "")); await settingsLoad(); }
-        catch (e) { toast(e.message); yes.disabled = no.disabled = false; yes.textContent = "Oui, supprimer"; }
-      });
-      r.append(no, yes); a.append(r); acts.append(a); yes.focus();
-    }
-  }
-  $("rcCheck").onclick = settingsLoad;
+  $("sCheck").onclick = settingsLoad;
   function reopen(id) { const r = rows.find((x) => x.a.id === id); if (r) open(r); }
   $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("drawer").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("drawer").hidden = true; });
@@ -843,15 +823,15 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
   $("q").addEventListener("input", render); $("tests").addEventListener("change", render);
   $("triageBtn").onclick = openTriage;
-  $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); drawTriage(); };
-  $("triageNone").onclick = () => { triagePick = new Set(); drawTriage(); };
+  $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); for (const o of inst ? inst.go : []) instPick.add(o.id); drawTriage(); };
+  $("triageNone").onclick = () => { triagePick = new Set(); instPick = new Set(); drawTriage(); };
   $("triageDelete").onclick = triageAskDelete;
 
   // ---- Utilisation (PostHog, anonymous totals) ----
   let usage = null;
   function tab(which) {
     for (const [t, id] of [["tabSubs", "subs"], ["tabUsage", "usage"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
-    if (which === "usage" && !usage) loadUsage();
+    if (which === "usage" && !usageDrawn) loadUsage();
     if (which === "settings" && !settingsLoaded) settingsLoad();
   }
   $("tabSubs").onclick = () => tab("subs"); $("tabUsage").onclick = () => tab("usage"); $("tabSettings").onclick = () => tab("settings");
@@ -892,10 +872,12 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   const TLAB = { $exception: "Plantages et erreurs", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée", computer_link_lost: "Connexion perdue", purchase_failed: "Achat échoué", purchase_cancelled: "Achat annulé" };
   // the app's screens, by the Kotlin file the crash came from
   const SCREEN = { WelcomeScene: "Écran d'accueil (1er lancement)", Onboarding: "Premier lancement", SlidesScreen: "Présentation", PadScreen: "Pavé tactile", ScreenView: "Vue de l'écran", Settings: "Réglages", TvScreen: "Télé", App: "App" };
-  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée" })[n] || n || "Erreur"; };
+  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", BindException: "Port déjà utilisé" })[n] || n || "Erreur"; };
   const vcmp = (a, b) => { const x = String(a).split(/[.-]/).map(Number), y = String(b).split(/[.-]/).map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
   // known problems already fixed in code, by where they crash: [last version that has it, note]
-  const FIXED = { "WelcomeSceneKt.slide": ["2.20.0", "Corrigé, part avec la prochaine version"] };
+  const FIXED = { "WelcomeSceneKt.slide": ["2.20.0", "Corrigé en 2.21.0"] };
+  // what a crash with no stack (desktop) most likely means, by its type and platform
+  const HINT = { "UnsupportedOperationException|linux": "Barre système absente sur ce bureau Linux", "BindException|linux": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|macos": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|windows": "Port déjà pris : MouseOS ouvert deux fois ?", "HeadlessException|linux": "Lancée sans écran (session sans affichage)" };
   const utc = (x) => x ? new Date(String(x).replace(" ", "T") + (/[zZ+]/.test(String(x).slice(19)) ? "" : "Z")) : null;
   const when = (x) => { const d = utc(x); return d && !isNaN(d) ? ago(d.toISOString()) : "–"; };
   const arr = (x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(x); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
@@ -908,7 +890,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       const type = arr(t)[0] || "", msg = arr(m)[0] || "", fns = arr(f), top = fns.find((x) => String(x).startsWith("remote.")) || fns[0] || "";
       const short = String(top).replace(/^remote\.(ui\.)?/, "");
       const file = short.split(".")[0].replace(/Kt$/, "");
-      const key = TYPE(type) + "|" + short + "|" + msg;
+      const key = type + "|" + short; // one row per kind of crash from the server: devices are never added up twice
       const x = g[key] = g[key] || { type, msg, top: short, file, ps: new Set(), vs: new Set(), c: 0, u: 0, w: 0, t1: "", fresh: 0, handled: 0, issue: i };
       ps.forEach((p) => x.ps.add(p)); vs.forEach((v) => x.vs.add(v)); x.c += c; x.u += u; x.w += w; x.fresh += fresh; x.handled += handled;
       if (String(t1) > x.t1) { x.t1 = String(t1); x.issue = i; }
@@ -931,7 +913,8 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     for (const x of crashes) {
       const vs = [...x.vs].sort(vcmp), fix = Object.entries(FIXED).find(([k]) => x.top.startsWith(k));
       const fixed = fix && vcmp(vs[vs.length - 1], fix[1][0]) <= 0 ? fix[1][1] : "";
-      const where = SCREEN[x.file] || x.file || "";
+      const name = x.type.split(".").pop(), hint = [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || "";
+      const where = SCREEN[x.file] || x.file || hint;
       const kind = x.handled >= x.c ? "Erreur" : "Plantage";
       const tr = el("tr");
       const c1 = el("td"); c1.append(el("div", "email", kind + " · " + TYPE(x.type))); if (x.msg) c1.append(el("div", "sub mono", x.msg.trim().slice(0, 140)));
@@ -942,8 +925,10 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       tr.append(c1, c2, el("td", "mono", vs.join(", ")), el("td", "num", String(x.u)), el("td", "num", String(x.c)), el("td", "num", String(x.w)), c7);
       cb.append(tr);
       const firstDay = x.fresh ? (x.fresh >= x.u ? "dès le 1er jour pour tous" : x.fresh + " dès le 1er jour") : "";
-      alerts.push({ lvl: kind === "Plantage" ? "bad" : "warn", u: x.u, title: kind + " : " + (where || TYPE(x.type).toLowerCase()) + (where ? "" : " (" + plats([...x.ps]) + ")"),
-        sub: [where ? TYPE(x.type) : "", where ? plats([...x.ps]) : "", "versions " + vs.join(", "), firstDay, "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), fix: fixed, href: PH_ISSUE + encodeURIComponent(x.issue) });
+      // a crash fixed in a released version that nobody hit this week is history, not something to look at
+      if (fixed && !x.w) continue;
+      alerts.push({ lvl: fixed ? "" : kind === "Plantage" ? "bad" : "warn", u: x.u, w: x.w, title: kind + " : " + (where || TYPE(x.type).toLowerCase()) + (where ? "" : " (" + plats([...x.ps]) + ")"),
+        sub: [where ? TYPE(x.type) : "", where ? plats([...x.ps]) : "", "versions " + vs.join(", "), firstDay, x.w ? x.w + " fois cette semaine" : "", "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), fix: fixed, href: PH_ISSUE + encodeURIComponent(x.issue) });
     }
     // connections and purchases table, and one alert per kind
     const lb = $("uLinks"); lb.textContent = ""; const byEv = {};
@@ -955,14 +940,17 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       lb.append(tr);
       const b = byEv[ev] = byEv[ev] || { u: 0, c: 0, ps: new Set(), whys: {}, t1: "" }; b.u += u; b.c += c; b.ps.add(p); b.whys[why] = (b.whys[why] || 0) + c; if (String(t1) > b.t1) b.t1 = String(t1);
     }
-    for (const [ev, b] of Object.entries(byEv)) {
-      const top = Object.entries(b.whys).sort((x, y) => y[1] - x[1])[0];
-      alerts.push({ lvl: ev.startsWith("purchase") ? (ev === "purchase_failed" ? "bad" : "") : "warn", u: b.u, title: TLAB[ev] || ev, sub: [top ? top[0] : "", plats([...b.ps]), b.c + " fois", "dernière fois " + when(b.t1)].filter(Boolean).join(" · ") });
+    // one alert per kind, counted once per device by the server (linkdev), not once per version or reason
+    for (const [ev, u, u7, c, w, t1] of ok(usage.linkdev)) {
+      const b = byEv[ev] || { ps: new Set(), whys: {} }, top = Object.entries(b.whys).sort((x, y) => y[1] - x[1])[0];
+      alerts.push({ lvl: ev.startsWith("purchase") ? (ev === "purchase_failed" ? "bad" : "") : "warn", u, w, title: TLAB[ev] || ev,
+        sub: [top ? top[0] : "", plats([...b.ps]), c + " fois" + (w ? ", dont " + w + " cette semaine (" + plural(u7, "appareil", "appareils") + ")" : ""), "dernière fois " + when(t1)].filter(Boolean).join(" · ") });
     }
-    for (const [p, st, u] of ok(usage.perms)) if (st !== "granted") alerts.push({ lvl: "warn", u, title: "Contrôle non autorisé sur " + (PLAT[p] || p), sub: "L'ordinateur n'a pas encore la permission de bouger la souris" });
+    for (const [p, st, u] of ok(usage.perms)) if (st !== "granted") alerts.push({ lvl: "warn", u, w: 0, title: "Contrôle non autorisé sur " + (PLAT[p] || p), sub: "Encore bloqué aujourd'hui : l'ordinateur n'a pas la permission de bouger la souris" });
     // the alerts, worst first
     const box = $("uAlerts"); box.textContent = "";
-    alerts.sort((a, b) => (b.lvl === "bad") - (a.lvl === "bad") || b.u - a.u);
+    // what is happening now first: red before the rest, then this week's count, then devices over 30 days
+    alerts.sort((a, b) => (b.lvl === "bad" && b.w > 0) - (a.lvl === "bad" && a.w > 0) || (b.w > 0) - (a.w > 0) || (b.lvl === "bad") - (a.lvl === "bad") || b.w - a.w || b.u - a.u);
     if (!alerts.length) { const a = el("div", "alert ok"); a.append(el("span", "dot"), el("div", null, "Aucun problème remonté sur 30 jours."), el("span")); box.append(a); }
     for (const x of alerts) {
       const a = el("div", "alert " + x.lvl), mid = el("div"); mid.append(el("b", null, x.title), el("div", "sub", x.sub));
@@ -984,9 +972,18 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     });
   }
 
+  // PostHog's numbers, asked once and shared by the main screen, the Utilisation tab and Réglages
+  let usageLoading = null, usageDrawn = false;
+  function ensureUsage(fresh) {
+    if (usage && !fresh) return Promise.resolve(usage);
+    return usageLoading = usageLoading || api("usage").then((u) => { usage = u; return u; })
+      .catch((e) => { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); return null; })
+      .finally(() => { usageLoading = null; });
+  }
   async function loadUsage() {
     $("uTiles").textContent = ""; $("uTiles").append(el("div", "tile", "Chargement…"));
-    try { usage = await api("usage"); } catch (e) { usage = null; if (e.message !== "forbidden" && e.message !== "session") toast(e.message); return; }
+    if (!await ensureUsage(usageDrawn)) return;
+    usageDrawn = true;
     $("uWarn").hidden = usage.posthog; $("uWarn").textContent = "PostHog n'est pas encore branché : ajoute la clé POSTHOG_PERSONAL_API_KEY dans Supabase (Edge Functions → Secrets).";
     if (!usage.posthog) { $("uTiles").textContent = ""; return; }
     const a = ok(usage.active)[0] || [0, 0, 0, 0], n = ok(usage.fresh)[0] || [0, 0], act = ok(usage.activation)[0] || [0, 0, 0];
