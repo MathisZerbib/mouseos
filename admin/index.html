@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QedBUnez5O8NKG0lHAHQZrB7n2qCHtpd8sLYb1FwLPU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qkAJH6yeownx8oLM4gTr+m2vR7zPJcKzOc9a8iJ/gRg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -27,7 +27,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,tr:focus-visible{out
 button.primary{background:var(--signal);border-color:var(--signal);color:#fff}
 button.danger{color:var(--bad);border-color:var(--bad)}
 button[disabled]{opacity:.5;cursor:default}
-input{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+input,textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
 /* sign-in: a full page, the form on the left, a MouseOS picture on the right */
 @font-face{font-family:"Mona Display";src:url(/fonts/mona-sans-display.woff2) format("woff2");font-weight:200 900;font-display:swap}
 .auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;padding:16px;background:var(--panel)}
@@ -124,13 +124,14 @@ tbody tr:first-child td{border-top:0}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv dt{color:var(--soft)}.kv dd{margin:0;text-align:right;word-break:break-all}
 .hist{display:flex;flex-direction:column;gap:8px;font-size:14px}.hist div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.tabs{display:flex;gap:3px;background:var(--chip);padding:3px;border-radius:11px;margin-bottom:18px;width:max-content;max-width:100%}
+.tabs{display:flex;gap:3px;background:var(--chip);padding:3px;border-radius:11px;margin-bottom:18px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:8px;color:var(--soft);font-weight:600}
 .tabs button[aria-selected=true]{background:var(--panel);color:var(--ink)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .panel h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 .panel .note{font-size:12.5px;color:var(--soft)}
+.grid2.mini{margin:6px 0 0;gap:18px}.mini h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--soft)}.mini .hb{grid-template-columns:minmax(0,7.5em) 1fr auto;font-size:13px}
 .chart{width:100%;height:auto;display:block}
 .hb{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:6px 10px;align-items:center;font-size:14px}
 .hb .track{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.hb .fill{height:100%;background:var(--signal);border-radius:6px}
@@ -193,10 +194,28 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .verdict{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .v-human{color:var(--ok);background:var(--ok-soft)}.v-doubt{color:var(--warn);background:var(--warn-soft)}.v-bot{color:var(--bad);background:var(--bad-soft)}
 .why{display:block;color:var(--soft);font-size:12px;margin-top:4px;max-width:30ch}
-#beta td{vertical-align:top}#beta tbody tr{cursor:default}#beta tr.out td{opacity:.55}
+#beta td{vertical-align:top}#beta .ck{width:44px;padding-right:0}
 #beta td input[type=checkbox],#bAll{width:18px;height:18px;margin:2px 0 0;accent-color:var(--signal)}
-#beta .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#beta .acts button{padding:5px 10px;font-size:13px}
+.bhead{justify-content:space-between}
+.steps button{display:inline-flex;align-items:center;gap:7px}
+.steps .cnt{font-size:11.5px;font-weight:700;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--line);color:var(--ink);text-align:center}
+.steps button[aria-pressed=true] .cnt{background:var(--signal);color:#fff}
+.bstage{margin-bottom:12px}.bline{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.bline b{font-size:15px}
+#beta button.see{padding:2px 0;margin-top:2px;font-size:12.5px;color:var(--signal)}#beta button.see:hover{background:none;text-decoration:underline}
+.bstage .confirm-box{border-top:1px solid var(--line);padding-top:12px}
 .confirm-box{display:flex;flex-direction:column;gap:10px}.confirm-box .mono{white-space:pre-line}
+/* Avis: the Google Play reviews and the reply under each */
+.revs{display:flex;flex-direction:column;gap:10px}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rev.low{border-color:var(--bad)}
+.rev .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.stars{color:var(--signal);letter-spacing:2px;font-size:15px}.stars span{color:var(--line)}
+.rev p{margin:0;white-space:pre-line}.rev .orig{color:var(--soft);font-size:13px}
+.rev .ans{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:14px}
+.rev textarea{resize:vertical;min-height:70px}
+.rev .send{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+/* Dans l'app: one account's recent trouble */
+.tl{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.tl div{display:flex;justify-content:space-between;gap:8px}.tl .bad b{color:var(--bad)}
 .mailf{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
 [hidden]{display:none!important}
 </style>
@@ -269,6 +288,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   </header>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabSubs" aria-selected="true">Abonnés</button>
+    <button type="button" role="tab" id="tabReviews" aria-selected="false">Avis</button>
     <button type="button" role="tab" id="tabUsage" aria-selected="false">Utilisation</button>
     <button type="button" role="tab" id="tabBeta" aria-selected="false">Bêta</button>
     <button type="button" role="tab" id="tabSettings" aria-selected="false">Réglages</button>
@@ -292,12 +312,17 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       <div class="panel"><h2>Versions en service</h2><div class="hb" id="uVer"></div><div class="note">Appareils actifs, 7 jours.</div></div>
       <div class="panel"><h2>Pays</h2><div class="hb" id="uCountry"></div><div class="note">30 jours.</div></div>
     </div>
-    <p class="sub">Statistiques anonymes de PostHog (un identifiant au hasard par installation, appareils de test exclus) : on voit des totaux, jamais une personne. <a href="https://eu.posthog.com/project/353979" target="_blank" rel="noopener" style="color:var(--signal)">Ouvrir PostHog ↗</a></p>
+    <p class="sub">Statistiques de PostHog (un identifiant au hasard par installation, appareils de test exclus). Ici, des totaux ; la fiche d'un compte montre ses propres appareils. <a href="https://eu.posthog.com/project/353979" target="_blank" rel="noopener" style="color:var(--signal)">Ouvrir PostHog ↗</a></p>
   </section>
   <section id="subs">
   <div id="warn" class="notice" hidden></div>
   <div class="tiles" id="tiles"></div>
   <div class="panel todo"><h2>À faire</h2><div class="alerts" id="todo"></div></div>
+  <div class="grid2">
+    <div class="panel"><h2>Ventes, 30 jours</h2><div class="funnel" id="sales"></div><div class="note" id="salesNote"></div>
+      <div class="grid2 mini"><div><h3>Par formule</h3><div class="hb" id="salesPlans"></div></div><div><h3>Ce qui ouvre l'écran Pro</h3><div class="hb" id="salesWhy"></div></div></div></div>
+    <div class="panel"><h2>Nouveaux comptes, 30 jours</h2><div id="signups"></div><div class="legend" id="signupsLegend"></div><div class="note" id="signupsNote"></div></div>
+  </div>
   <div class="bar">
     <input id="q" type="search" placeholder="Chercher un e-mail ou un identifiant" autocomplete="off">
     <div class="seg" role="group" aria-label="Filtrer">
@@ -334,35 +359,34 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   </section>
   <section id="beta" hidden>
   <div id="bWarn" class="notice" hidden></div>
-  <div class="tiles" id="bTiles"></div>
-  <div class="bar">
+  <div class="bar bhead">
+    <div class="seg steps" role="group" aria-label="Étape" id="bStep">
+      <button type="button" data-s="new" data-label="Nouveaux" aria-pressed="true">Nouveaux</button>
+      <button type="button" data-s="asked" data-label="E-mail envoyé" aria-pressed="false">E-mail envoyé</button>
+      <button type="button" data-s="ready" data-label="Prêts" aria-pressed="false">Prêts</button>
+      <button type="button" data-s="added" data-label="Testeurs" aria-pressed="false">Testeurs</button>
+      <button type="button" data-s="bin" data-label="Corbeille" aria-pressed="false">Corbeille</button>
+    </div>
     <div class="seg" role="group" aria-label="Téléphone" id="bOs">
       <button type="button" data-os="android" aria-pressed="true">Android</button>
       <button type="button" data-os="iphone" aria-pressed="false">iPhone</button>
     </div>
-    <div class="seg" role="group" aria-label="Trier" id="bKind">
-      <button type="button" data-k="all" aria-pressed="true">Tous</button>
-      <button type="button" data-k="human" aria-pressed="false">Humains</button>
-      <button type="button" data-k="doubt" aria-pressed="false">Doutes</button>
-      <button type="button" data-k="bot" aria-pressed="false">Bots probables</button>
-      <button type="button" data-k="aside" aria-pressed="false">Mis de côté</button>
-    </div>
   </div>
-  <div class="bar">
-    <button type="button" id="bAsk" class="primary" disabled>Envoyer l'e-mail de confirmation</button>
-    <button type="button" id="bAside" disabled>Mettre de côté</button>
-    <button type="button" id="bPickHumans">Cocher les humains en attente</button>
-    <span class="sub" id="bCount"></span>
+  <div class="panel bstage">
+    <div class="bline"><b id="bLead"></b><span class="sub" id="bHow"></span></div>
+    <div class="row" id="bActs"></div>
+    <div id="bConfirm" class="confirm-box" hidden></div>
   </div>
-  <div id="bConfirm" class="triage confirm-box" hidden></div>
   <div class="tbl"><table>
-    <thead><tr><th><input type="checkbox" id="bAll" aria-label="Tout cocher"></th><th>Inscrit</th><th>Tri</th><th>D'où</th><th>Date</th><th>État</th><th></th></tr></thead>
-    <tbody id="bRows"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+    <thead><tr><th class="ck"><input type="checkbox" id="bAll" aria-label="Tout cocher"></th><th>Inscrit</th><th>Tri</th><th>D'où</th><th>Date</th></tr></thead>
+    <tbody id="bRows"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody>
   </table></div>
-  <div class="panel" style="margin-top:12px"><h2>Ajouter les prêts aux testeurs</h2>
-    <div class="note" id="bHow"></div>
-    <div class="row"><button type="button" id="bCopy">Copier les prêts</button><button type="button" id="bCsv">CSV des prêts</button><button type="button" id="bMark">Marquer les prêts comme ajoutés</button></div>
-  </div>
+  </section>
+  <section id="reviews" hidden>
+  <div id="rWarn" class="notice" hidden></div>
+  <div class="tiles" id="rTiles"></div>
+  <div class="revs" id="rList"></div>
+  <p class="sub">Les avis écrits ou modifiés ces 7 derniers jours (c'est tout ce que Google donne), traduits en français. Ta réponse s'affiche publiquement sous l'avis. <a href="https://play.google.com/console" target="_blank" rel="noopener" style="color:var(--signal)">Tous les avis dans la Play Console ↗</a></p>
   </section>
   <section id="settings" hidden>
   <div class="panel" style="margin-bottom:12px"><h2>Services</h2><div class="state" id="sState"></div>
@@ -460,7 +484,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (r.status === 401) { signOut(); throw new Error("Session expirée, reconnecte-toi."); }
     if (r.status === 403 && j.code === "mfa_required") { const s0 = session; store.set(null); session = null; mfa(s0).catch(() => signOut()); throw new Error("forbidden"); }
     if (r.status === 403) { signOut("Ce compte n'a pas accès à l'administration."); throw new Error("forbidden"); }
-    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", beta_key_refused: "Le Worker bêta refuse la clé : BACKOFFICE_KEY (Worker) et BETA_BACKOFFICE_KEY (Supabase) doivent être identiques.", too_many: "Trop de comptes à la fois (200 max)." })[j.code] || j.message || "Erreur " + r.status);
+    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", beta_key_refused: "Le Worker bêta refuse la clé : BACKOFFICE_KEY (Worker) et BETA_BACKOFFICE_KEY (Supabase) doivent être identiques.", too_many: "Trop de comptes à la fois (200 max).", reply_length: "La réponse doit faire entre 1 et 350 caractères.", play_key_missing: "Clé Google Play absente : rien n'a été publié.", unknown_review: "Avis introuvable." })[j.code] || j.message || "Erreur " + r.status);
     return j;
   }
 
@@ -475,7 +499,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   });
   $("out").onclick = async () => { try { await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access } }); } catch (_) {} signOut(); };
   // Actualiser: everything again (accounts, PostHog, RevenueCat-only installs), redrawn where it is shown
-  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; betaData = null; load(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
+  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; betaData = null; reviews = null; load(); if (!$("reviews").hidden) loadReviews(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
 
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
@@ -526,13 +550,15 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       render();
       // the main screen's pulse and to-do also read PostHog and the RevenueCat-only installs: fetched behind
       if (!usage) ensureUsage().then(() => { render(); if (settingsLoaded) drawState(); });
+      if (!reviews) ensureReviews().then(() => { render(); if (settingsLoaded) drawState(); });
       if (!inst && !instLoading) loadInstalls();
     } catch (e) { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); }
     finally { $("reload").disabled = false; $("reload").textContent = "Actualiser"; }
   }
 
   // ---- Main screen: the pulse (tiles) and what needs me now (À faire), from the accounts, RevenueCat and PostHog ----
-  const money = (m) => (m.value || 0).toLocaleString("fr-FR", { style: "currency", currency: m.unit === "$" ? "USD" : "EUR" });
+  // RevenueCat writes "$" for any amount; the function asks it for euros
+  const money = (m) => (m.value || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
   function tiles() {
     const t = $("tiles"); t.textContent = "";
     const real = rows.filter((r) => !r.s.test), day = 864e5;
@@ -549,7 +575,43 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (m.mrr) items.push(["Revenu mensuel (MRR)", money(m.mrr), "hl", m.revenue ? money(m.revenue) + " sur 28 jours" : ""]);
     if (h && h[0]) { const free = Math.round(100 * Math.max(0, h[0] - h[1]) / h[0]); items.push(["Sans plantage, 7 jours", free + " %", free >= 99 ? "good" : free >= 95 ? "" : "bad", h[1] + " appareil" + (h[1] > 1 ? "s" : "") + " sur " + h[0] + " ont planté"]); }
     for (const [l, v, c, sub] of items) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); if (sub) d.append(el("div", "sub", sub)); t.append(d); }
-    todo();
+    todo(); sales(); signups();
+  }
+  // Real store payments started in the last 30 days (RevenueCat, production only): the truth behind the app's own funnel.
+  function paidRecently() {
+    const since = Date.now() - 30 * 864e5;
+    return rows.flatMap((r) => [...(r.a.subscriptions || []), ...(r.a.purchases || [])])
+      .filter((x) => x.environment === "production" && x.store !== "promotional" && new Date(x.starts_at || 0) > since).length;
+  }
+  const PLANS = { monthly: "Mensuel", yearly: "Annuel", annual: "Annuel", lifetime: "À vie" };
+  const WHY = { bluetooth: "Souris Bluetooth", second_computer: "2e ordinateur", tv: "Télé", timer: "Minuteur", laser: "Laser", settings: "Réglages", notes: "Notes", annotations: "Annotations", screen: "Vue de l'écran" };
+  // Ventes: from the Pro screen to the payment (PostHog, devices), then by plan and what opened the Pro screen
+  function sales() {
+    const box = $("sales"), note = $("salesNote");
+    if (!usage || !usage.posthog) { box.textContent = ""; $("salesPlans").textContent = ""; $("salesWhy").textContent = ""; note.textContent = usage ? "PostHog n'est pas branché." : "Chargement…"; return; }
+    const [seen, started, bought, cancelled, failed] = ok(usage.sales)[0] || [0, 0, 0, 0, 0];
+    box.textContent = ""; const top0 = Math.max(1, seen);
+    [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Achat confirmé", bought]].forEach(([label, v], i, all) => {
+      const t = el("div", "track"), f = el("div", "fill"); f.style.width = (100 * v / top0) + "%"; t.append(f);
+      box.append(el("span", null, label), t, el("b", null, String(v)));
+      const prev = i ? all[i - 1][1] : 0;
+      if (i && prev > v) box.append(el("span"), el("div", "drop", "−" + Math.round(100 * (prev - v) / prev) + " % ici"));
+    });
+    // by plan: confirmed out of started, the bar is the share that went through
+    const real = ok(usage.plans).filter(([pl]) => pl && pl !== "null");
+    $("salesPlans").textContent = ""; if (!real.length) $("salesPlans").append(el("span", "sub", "Aucun achat lancé."));
+    for (const [pl, s, b] of real) { const t = el("div", "track"), f = el("div", "fill"); f.style.width = (s ? 100 * b / s : 0) + "%"; t.append(f); $("salesPlans").append(el("span", null, PLANS[pl] || pl), t, el("b", null, b + " / " + s)); }
+    bars($("salesWhy"), ok(usage.why).filter(([w]) => w && w !== "null").map(([w, u]) => [WHY[w] || w, u]));
+    const paid = paidRecently();
+    note.textContent = [plural(cancelled, "annulé", "annulés"), plural(failed, "échec", "échecs"), plural(paid, "vraie vente encaissée", "vraies ventes encaissées")].join(" · ");
+  }
+  // Nouveaux comptes: one bar a day by how they signed up, and how many of them got a computer linked
+  const METH = { email: "E-mail", google: "Google", apple: "Apple" }, MCOL = { email: "#ff5a14", google: "#2b88d8", apple: "#8e8e93" };
+  function signups() {
+    const since = Date.now() - 30 * 864e5, fresh = rows.filter((r) => new Date(r.a.created_at) > since);
+    stacked($("signups"), $("signupsLegend"), fresh.map((r) => [String(r.a.created_at).slice(0, 10), (r.a.providers || [])[0] || "email", 1]), Object.keys(MCOL), MCOL, METH);
+    const linked = new Set(ok(usage && usage.linked).map((x) => x[0])), n = fresh.filter((r) => linked.has(r.a.id)).length;
+    $("signupsNote").textContent = plural(fresh.length, "compte", "comptes") + (usage && usage.posthog && fresh.length ? " · " + Math.round(100 * n / fresh.length) + " % ont relié un ordinateur" : "");
   }
   // A crash fixed in a released version: [true if no event comes from a version after the fix, note]
   function fixedNote(x) {
@@ -582,6 +644,14 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (trials.length) add("", plural(trials.length, "essai en cours", "essais en cours"), trials.map((r) => r.a.email + " · " + r.s.date).slice(0, 3).join(", "), trials.length, "essais", "Voir", () => open(trials[0]));
     const nTri = suspects().length + (inst ? inst.go.length : 0);
     if (nTri) add("warn", plural(nTri, "élément à trier", "éléments à trier"), [suspects().length ? plural(suspects().length, "compte de test", "comptes de test") : "", inst && inst.go.length ? plural(inst.go.length, "installation sans compte", "installations sans compte") : ""].filter(Boolean).join(" · "), nTri, "à trier", "Trier", () => { if ($("triagePanel").hidden) openTriage(); $("triagePanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    if (reviews && reviews.play) {
+      const waiting = reviews.reviews.filter((r) => !r.reply), low = waiting.filter((r) => r.stars <= 3);
+      if (waiting.length) add(low.length ? "warn" : "", waiting.length + " avis Google Play sans réponse", low.length ? low.length + " à 3 étoiles ou moins" : "Tous à 4 ou 5 étoiles", waiting.length, "à répondre", "Répondre", () => tab("reviews"));
+    }
+    if (usage && usage.posthog) {
+      const late = behind();
+      if (late.n) add("", plural(late.n, "appareil pas à jour", "appareils pas à jour"), late.what.join(" · "), late.n, "appareils", "Voir", () => tab("usage"));
+    }
     const today = rows.filter((r) => now - new Date(r.a.created_at) < day);
     if (today.length) add("ok", plural(today.length, "nouveau compte aujourd'hui", "nouveaux comptes aujourd'hui"), today.map((r) => r.a.email).slice(0, 3).join(", "), today.length, "comptes", "Voir", () => open(today[0]));
     if (!usage) add("", "Statistiques en cours de chargement…", "Plantages, connexions et permissions arrivent dans un instant.", "", "", "", null);
@@ -596,6 +666,17 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       if (x.fn) right.append(btn("go", x.label, x.fn));
       a.append(el("span", "dot"), mid, right); box.append(a);
     }
+  }
+
+  // Devices active this week on an older version than the newest one seen on their platform (phones and computers).
+  function behind() {
+    const by = {}; for (const [p, v, u] of ok(usage.versions)) if (v && v !== "null") (by[p] = by[p] || []).push([v, u]);
+    let n = 0; const what = [];
+    for (const [p, list] of Object.entries(by)) {
+      const last = list.map((x) => x[0]).sort(vcmp).pop(), old = list.filter(([v]) => v !== last).reduce((k, [, u]) => k + u, 0);
+      if (old) { n += old; what.push((PLAT[p] || p) + " : " + old + " sur une version avant " + last); }
+    }
+    return { n, what };
   }
 
   // ---- triage: likely Google Play tester junk accounts (real signals only, never auto-deleted) ----
@@ -767,6 +848,11 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     kv("Connexion", (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
     k.append(dl); d.append(k);
 
+    // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
+    const ap = el("div", "box"); ap.append(el("h3", null, "Dans l'app, 30 jours"), el("div", "sub", "Chargement…")); d.append(ap);
+    api("person", { user_id: a.id }).then((p) => { if ($("drawer").hidden || !ap.isConnected) return; inApp(ap, p); })
+      .catch((e) => { if (ap.isConnected) ap.lastChild.textContent = e.message; });
+
     const h = el("div", "box"); h.append(el("h3", null, "Achats"));
     const all = [...(a.subscriptions || []), ...(a.purchases || []).map((p) => ({ ...p, once: true }))].sort((x, y) => new Date(y.starts_at || 0) - new Date(x.starts_at || 0));
     const hl = el("div", "hist");
@@ -820,6 +906,74 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     z.append(ci, del); d.append(z);
     $("drawer").hidden = false; close.focus();
   }
+  // What the app tells about one account: each platform it was used on, then its recent events, trouble in red.
+  const EV = { app_opened: "App ouverte", computer_linked: "Ordinateur relié", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée",
+    computer_link_lost: "Connexion perdue", computer_waiting_approval: "Attend l'accord de l'ordi", tv_link_failed: "Télé pas reliée", phone_linked: "Téléphone relié",
+    feature_used: "Fonction utilisée", paywall_opened: "Écran Pro ouvert", paywall_closed: "Écran Pro fermé", purchase_started: "Achat lancé", purchase_cancelled: "Achat annulé",
+    purchase_failed: "Achat échoué", pro_unlocked: "Pro débloqué", signed_in: "Connexion au compte", signed_up: "Compte créé", signed_out: "Déconnexion", control_permission: "Permission de contrôle",
+    $exception: "Plantage ou erreur", stats_off: "Statistiques coupées", server_spare_port: "Port de secours" };
+  const REASON = { failed: "erreur du store", declined: "paiement refusé", network: "pas de réseau", no_answer: "pas de réponse", dropped: "coupée", refused: "refusée" };
+  const BAD = new Set(["computer_not_found", "computer_link_failed", "computer_link_lost", "tv_link_failed", "purchase_failed", "$exception"]);
+  function inApp(box, p) {
+    box.lastChild.remove();
+    if (!p.posthog) { box.append(el("div", "sub", "PostHog n'est pas branché.")); return; }
+    const dev = ok(p.devices), rec = ok(p.recent);
+    if (!dev.length && !rec.length) { box.append(el("div", "sub", "Rien depuis 30 jours : app pas ouverte avec ce compte, statistiques coupées, ou version d'avant les statistiques.")); return; }
+    const dl = el("dl", "kv");
+    for (const [pl, v, , lang, pcs, t1] of dev) dl.append(el("dt", null, (PLAT[pl] || pl) + " " + (v || "")), el("dd", null, [lang && lang !== "null" ? lang : "", pcs && pcs !== "null" ? plural(Number(pcs), "ordinateur connu", "ordinateurs connus") : "", "vu " + when(t1)].filter(Boolean).join(" · ")));
+    box.append(dl);
+    const bad = rec.filter(([e]) => BAD.has(e)).length;
+    if (bad) box.append(el("div", "pill p-bad", plural(bad, "problème", "problèmes") + " dans les " + rec.length + " derniers événements"));
+    const tl = el("div", "tl");
+    for (const [e, t, , , dt] of rec) { const r = el("div", BAD.has(e) ? "bad" : ""); const l = el("span"); l.append(el("b", null, EV[e] || e)); if (dt && dt !== "null") l.append(document.createTextNode(" · " + (REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt))); r.append(l, el("span", "sub", when(t))); tl.append(r); }
+    box.append(tl);
+  }
+
+  // ---- Avis: Google Play reviews of the last 7 days, answered from here ----
+  let reviews = null, reviewsLoading = null;
+  function ensureReviews() {
+    if (reviews) return Promise.resolve(reviews);
+    return reviewsLoading = reviewsLoading || api("reviews").then((r) => reviews = r)
+      .catch((e) => { reviews = { play: true, error: e.message, reviews: [] }; return reviews; }).finally(() => { reviewsLoading = null; });
+  }
+  const starsOf = (n) => { const s = el("span", "stars", "★".repeat(n)); s.append(el("span", null, "★".repeat(Math.max(0, 5 - n)))); s.setAttribute("aria-label", n + " étoiles sur 5"); return s; };
+  async function loadReviews() {
+    $("rList").textContent = ""; $("rList").append(el("div", "sub", "Chargement…"));
+    await ensureReviews(); drawReviews();
+  }
+  function drawReviews() {
+    const r = reviews, list = $("rList"); list.textContent = "";
+    $("rWarn").hidden = r.play && !r.error;
+    $("rWarn").textContent = !r.play ? "Les avis Google Play ne sont pas branchés : il manque la clé GOOGLE_PLAY_REVIEWS_KEY dans Supabase (Edge Functions → Secrets). La marche à suivre est dans docs/cles-et-secrets.md."
+      : /play_403|google_4/.test(r.error || "") ? "Google refuse la clé (" + r.error + ") : dans la Play Console, Utilisateurs et autorisations, le compte de service doit avoir « Répondre aux avis » sur MouseOS." : "Google Play n'a pas répondu : " + r.error;
+    const all = (r.reviews || []).slice().sort((x, y) => (!!x.reply - !!y.reply) || x.stars - y.stars || y.at - x.at);
+    const t = $("rTiles"); t.textContent = "";
+    const avg = all.length ? (all.reduce((k, x) => k + x.stars, 0) / all.length).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : "–";
+    for (const [v, l, c] of [[all.length, "avis, 7 jours", ""], [avg, "note moyenne, 7 jours", "hl"], [all.filter((x) => !x.reply).length, "sans réponse", all.some((x) => !x.reply && x.stars <= 3) ? "bad" : ""]]) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); t.append(d); }
+    if (r.play && !r.error && !all.length) list.append(el("div", "empty", "Aucun avis écrit ces 7 derniers jours."));
+    for (const x of all) list.append(review(x));
+  }
+  function review(x) {
+    const c = el("div", "rev" + (!x.reply && x.stars <= 3 ? " low" : "")), top = el("div", "top"), who = el("div");
+    who.append(starsOf(x.stars), el("b", null, " " + (x.author || "Anonyme")));
+    top.append(who, el("span", "sub", [fmt(x.at), x.version ? "v" + x.version : "", x.device, x.lang].filter(Boolean).join(" · ")));
+    c.append(top, el("p", null, x.text || "(note sans texte)"));
+    if (x.original && x.original !== x.text) c.append(el("p", "orig", x.original));
+    if (x.reply) { const a = el("div", "ans"); a.append(el("b", null, "Ta réponse · " + fmt(x.reply.at)), el("p", null, x.reply.text)); c.append(a); }
+    const ta = el("textarea"); ta.maxLength = 350; ta.rows = 2; ta.placeholder = x.reply ? "Modifier la réponse" : "Répondre (public, 350 caractères)"; ta.value = "";
+    const n = el("span", "sub", "0 / 350"), go = btn("primary", x.reply ? "Remplacer la réponse" : "Répondre", async () => {
+      go.disabled = true;
+      try { await api("reply", { review_id: x.id, text: ta.value.trim() }); x.reply = { text: ta.value.trim(), at: Date.now() }; toast("Réponse publiée sur Google Play"); drawReviews(); render(); }
+      catch (e) { toast(e.message); go.disabled = false; }
+    });
+    go.disabled = true; ta.oninput = () => { n.textContent = ta.value.length + " / 350"; go.disabled = !ta.value.trim(); };
+    const s = el("div", "send"); s.append(n, go);
+    // an answered review stays quiet: its reply box opens on demand
+    if (x.reply) { const ed = btn("link", "Modifier la réponse", () => { ed.remove(); c.append(ta, s); ta.focus(); }); const r = el("div", "send"); r.append(ed); c.append(r); }
+    else c.append(ta, s);
+    return c;
+  }
+
   // ---- Réglages: is everything plugged in, who is protected, and the outside consoles one click away ----
   const ADMIN_ID = "3a52d7fd-e8c7-4892-a053-25dfa80c42c9";
   const PLATN = { android: "Android", iOS: "iPhone", ios: "iPhone", macOS: "Mac", null: "–" };
@@ -844,6 +998,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       [!data ? "" : !data.revenuecat || rcErr ? "off" : "", "RevenueCat", !data ? "…" : !data.revenuecat ? "Clé absente" : rcErr ? "Clé refusée" : "Clé acceptée"],
       [!u ? "" : u.posthog ? "" : "off", "PostHog", !u ? "…" : u.posthog ? "Statistiques branchées" : "Clé absente"],
       [t ? (inst.go.length ? "warn" : "") : "", "Comptes ↔ RevenueCat", t ? plural(t.linked, "client relié", "clients reliés") + " sur " + t.rc_customers + (inst.go.length ? " · " + inst.go.length + " à trier" : "") : "…"],
+      [!reviews ? "" : !reviews.play || reviews.error ? "off" : "", "Avis Google Play", !reviews ? "…" : !reviews.play ? "Clé GOOGLE_PLAY_REVIEWS_KEY absente" : reviews.error ? "Clé refusée" : "Branchés"],
       [!betaData ? "" : betaData.beta === false ? "off" : "", "Inscriptions bêta", !betaData ? "…" : betaData.beta === false ? "Clé BETA_BACKOFFICE_KEY absente" : plural(betaData.testers.length, "inscrit", "inscrits")],
       ["", "Double authentification", "Active"],
       ["", "Comptes protégés", "Toi et " + (byId(REVIEW) || "review@mouseos.app")],
@@ -856,7 +1011,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     settingsLoaded = true; drawState();
     const lk = $("sLinks"); if (!lk.childNodes.length) for (const [n, d, h] of LINKS) { const a = el("a", "lnk"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, n + " ↗"), el("span", null, d)); lk.append(a); }
     const c = $("sCheck"); c.disabled = true;
-    inst = null; await Promise.all([ensureUsage(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
+    inst = null; reviews = null; await Promise.all([ensureUsage(), ensureReviews(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
   }
   $("sCheck").onclick = settingsLoad;
   function reopen(id) { const r = rows.find((x) => x.a.id === id); if (r) open(r); }
@@ -873,12 +1028,13 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   // ---- Utilisation (PostHog, anonymous totals) ----
   let usage = null;
   function tab(which) {
-    for (const [t, id] of [["tabSubs", "subs"], ["tabUsage", "usage"], ["tabBeta", "beta"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
+    for (const [t, id] of [["tabSubs", "subs"], ["tabReviews", "reviews"], ["tabUsage", "usage"], ["tabBeta", "beta"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
     if (which === "beta" && !betaData) loadBeta().catch(() => {});
+    if (which === "reviews") loadReviews();
     if (which === "usage" && !usageDrawn) loadUsage();
     if (which === "settings" && !settingsLoaded) settingsLoad();
   }
-  $("tabSubs").onclick = () => tab("subs"); $("tabUsage").onclick = () => tab("usage"); $("tabBeta").onclick = () => tab("beta"); $("tabSettings").onclick = () => tab("settings");
+  $("tabSubs").onclick = () => tab("subs"); $("tabReviews").onclick = () => tab("reviews"); $("tabUsage").onclick = () => tab("usage"); $("tabBeta").onclick = () => tab("beta"); $("tabSettings").onclick = () => tab("settings");
   const PLAT = { android: "Android", ios: "iPhone", macos: "Mac", windows: "Windows", linux: "Linux" };
   const COLORS = { android: "#3ddc84", ios: "#8e8e93", macos: "#ff5a14", windows: "#2b88d8", linux: "#e9b000" };
   const FEAT = { pad: "Pavé tactile", keyboard: "Clavier", media: "Médias", music: "Musique", scroll: "Défilement", laser: "Laser", launcher: "Raccourcis", settings: "Réglages", slides: "Présentation", tv: "Télé", air: "Air", screen: "Écran", clipboard: "Presse-papiers" };
@@ -901,7 +1057,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H + 18}`); svg.setAttribute("class", "chart");
     const order = prefer.filter((p) => keys0.has(p)).concat([...keys0].filter((p) => !prefer.includes(p)));
     for (const g of [0, 0.5, 1]) { const y = H - g * (H - 10); const ln = document.createElementNS(ns, "line"); ln.setAttribute("x1", pad); ln.setAttribute("x2", W); ln.setAttribute("y1", y); ln.setAttribute("y2", y); ln.setAttribute("stroke", "currentColor"); ln.setAttribute("opacity", ".12"); svg.append(ln);
-      const tx = document.createElementNS(ns, "text"); tx.setAttribute("x", 0); tx.setAttribute("y", y + 4); tx.setAttribute("font-size", "11"); tx.setAttribute("fill", "currentColor"); tx.setAttribute("opacity", ".6"); tx.textContent = Math.round(g * max); svg.append(tx); }
+      const tx = document.createElementNS(ns, "text"); tx.setAttribute("x", 0); tx.setAttribute("y", y + 4); tx.setAttribute("font-size", "11"); tx.setAttribute("fill", "currentColor"); tx.setAttribute("opacity", ".6"); tx.textContent = Number.isInteger(g * max) ? g * max : ""; svg.append(tx); }
     keys.forEach((k, i) => { let y = H; for (const p of order) { const v = (days[k] || {})[p] || 0; if (!v) continue; const h = v / max * (H - 10); const r = document.createElementNS(ns, "rect");
         r.setAttribute("x", pad + i * bw + 1.5); r.setAttribute("width", Math.max(1, bw - 3)); r.setAttribute("y", y - h); r.setAttribute("height", h); r.setAttribute("fill", colors[p] || "#999"); r.setAttribute("rx", "2");
         const ti = document.createElementNS(ns, "title"); ti.textContent = fmt(k) + " · " + (labels[p] || p) + " : " + v; r.append(ti); svg.append(r); y -= h; } });
@@ -1049,7 +1205,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 
   // ---- Bêta: who signed up on mouseos.app/#beta (Cloudflare Worker beta.mouseos.app + D1, read through the admin function) ----
   // Each sign-up gets a verdict from the Worker's signals: human, doubt or likely bot. You decide: set aside, send the e-mail.
-  let betaData = null, bOs = "android", bKind = "all", bPick = new Set(), bPending = null;
+  let betaData = null, bOs = "android", bStep = "new", bPick = new Set();
   const SIG = [
     [/^Throwaway inbox$/, () => "Boîte e-mail jetable"],
     [/^Typo in the domain \((.*)\)$/, (m) => "Faute dans le domaine (" + m[1] + ")"],
@@ -1075,74 +1231,117 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (odd.length) return { k: "doubt", label: "Doute", why: odd.map((s) => sigFr(s.t)) };
     return { k: "human", label: "Humain", why: [] };
   }
-  const bState = (r) => r.rejected_at ? ["p-free", "Mis de côté"] : r.added_at ? ["p-ok", "Ajouté le " + fmt(r.added_at)] : r.confirmed_at ? ["p-trial", "Prêt"] : r.asked_at ? ["p-warn", "E-mail envoyé " + ago(r.asked_at)] : ["p-free", "En attente"];
-  const bMine = () => (betaData && betaData.testers || []).filter((r) => (r.platform || "android") === bOs);
-  const bReady = () => bMine().filter((r) => r.confirmed_at && !r.rejected_at && !r.added_at);
   const flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) + " " : "";
   let regions; try { regions = new Intl.DisplayNames(["fr"], { type: "region" }); } catch (_) { regions = null; }
   const USE = { computer: "Ordinateur", tv: "Télé", slides: "Présentation" };
   async function loadBeta() {
-    $("bRows").textContent = ""; const tr = el("tr"), td = el("td", "empty", "Chargement…"); td.colSpan = 7; tr.append(td); $("bRows").append(tr);
+    $("bRows").textContent = ""; const tr = el("tr"), td = el("td", "empty", "Chargement…"); td.colSpan = 5; tr.append(td); $("bRows").append(tr);
     try { betaData = await api("beta", { op: "list" }); }
-    catch (e) { betaData = null; td.textContent = e.message; throw e; }
+    catch (e) {
+      betaData = null;
+      // The Worker answers 404 on /backoffice/* while it still runs the version from before the back office (not deployed yet).
+      td.textContent = /^beta 404/.test(e.message) ? "Le Worker bêta n'est pas encore à jour : les inscrits sont bien là, mais il faut le redéployer (cd beta && npx wrangler deploy, après la migration 0002)."
+        : /^beta 5\d\d/.test(e.message) ? "Le Worker bêta a une erreur (" + e.message + "). La base est intacte : regarde ses journaux dans Cloudflare." : e.message;
+      throw e;
+    }
     drawBeta(); if (settingsLoaded) drawState();
   }
+  // Five steps, one list each, one main action each: Nouveaux → E-mail envoyé → Prêts → Testeurs, and the Corbeille (bin).
+  // Nothing is ever sent or deleted without a confirmation on the page; the bin is the only place to delete for good.
+  const STEP = {
+    new: (r) => !r.rejected_at && !r.asked_at && !r.confirmed_at,
+    asked: (r) => !r.rejected_at && r.asked_at && !r.confirmed_at,
+    ready: (r) => !r.rejected_at && r.confirmed_at && !r.added_at,
+    added: (r) => !r.rejected_at && !!r.added_at,
+    bin: (r) => !!r.rejected_at,
+  };
+  const STEP_LEAD = {
+    new: ["Vérifie qui est humain, puis envoie l'e-mail de confirmation.", "Chacun le reçoit dans sa langue. Les bots probables vont à la corbeille."],
+    asked: ["En attente de leur clic dans l'e-mail.", "Tu peux relancer ceux qui tardent."],
+    ready: ["Confirmés : à ajouter aux testeurs.", ""],
+    added: ["Déjà testeurs.", ""],
+    bin: ["Mis de côté : jamais ajoutés.", "Remets-les, ou supprime-les pour de bon."],
+  };
+  const PICK = new Set(["new", "asked", "bin"]); // the steps where rows are ticked; Prêts and Testeurs act on the whole list
+  const bMine = () => (betaData && betaData.testers || []).filter((r) => (r.platform || "android") === bOs);
+  const bList = () => bMine().filter(STEP[bStep]);
+  const bReady = () => bMine().filter(STEP.ready);
+  const bPicked = () => bList().filter((r) => bPick.has(r.email)).map((r) => r.email);
   function drawBeta() {
     const off = betaData && betaData.beta === false;
     $("bWarn").hidden = !off && betaData.mail !== false;
     $("bWarn").textContent = off ? "Les inscriptions bêta ne sont pas encore branchées : il manque la clé BETA_BACKOFFICE_KEY dans Supabase (Edge Functions → Secrets) et BACKOFFICE_KEY sur le Worker bêta."
       : "Les e-mails de confirmation sont coupés : le Worker bêta n'a pas de clé RESEND_API_KEY.";
     if (off) { $("bRows").textContent = ""; return; }
-    const mine = bMine(), all = betaData.testers;
-    for (const r of all) r.v = verdict(r);
-    // tiles: this phone's list
-    const t = $("bTiles"); t.textContent = "";
-    const tile = (n, label, cls) => { const d = el("div", "tile" + (cls ? " " + cls : "")); d.append(el("b", null, String(n)), el("span", null, label)); t.append(d); };
-    const live = mine.filter((r) => !r.rejected_at);
-    tile(mine.length, "inscrits"); tile(bReady().length, "prêts à ajouter", "hl"); tile(live.filter((r) => !r.confirmed_at).length, "pas confirmés");
-    tile(live.filter((r) => r.v.k === "bot").length, "bots probables", live.some((r) => r.v.k === "bot") ? "bad" : ""); tile(mine.filter((r) => r.rejected_at).length, "mis de côté");
-    for (const b of $("bOs").querySelectorAll("button")) { const n = all.filter((r) => (r.platform || "android") === b.dataset.os).length; b.textContent = (b.dataset.os === "iphone" ? "iPhone" : "Android") + " · " + n; }
-    const list = mine.filter((r) => bKind === "all" ? true : bKind === "aside" ? !!r.rejected_at : !r.rejected_at && r.v.k === bKind);
+    for (const r of betaData.testers) r.v = verdict(r);
+    const mine = bMine();
+    for (const b of $("bStep").querySelectorAll("button")) { const n = mine.filter(STEP[b.dataset.s]).length; b.textContent = b.dataset.label; if (n) b.append(el("span", "cnt", String(n))); }
+    for (const b of $("bOs").querySelectorAll("button")) { const n = betaData.testers.filter((r) => (r.platform || "android") === b.dataset.os && !r.rejected_at).length; b.textContent = (b.dataset.os === "iphone" ? "iPhone" : "Android") + " · " + n; }
+    const list = bList().sort((a, b) => ({ human: 0, doubt: 1, bot: 2 })[a.v.k] - ({ human: 0, doubt: 1, bot: 2 })[b.v.k] || String(b.joined_at).localeCompare(String(a.joined_at)));
+    const pick = PICK.has(bStep);
+    $("bAll").parentElement.hidden = !pick;
     const body = $("bRows"); body.textContent = "";
-    if (!list.length) { const tr = el("tr"), td = el("td", "empty", "Personne ici."); td.colSpan = 7; tr.append(td); body.append(tr); }
+    if (!list.length) { const tr = el("tr"), td = el("td", "empty", "Personne ici."); td.colSpan = 5; tr.append(td); body.append(tr); }
     for (const r of list) {
-      const tr = el("tr", r.rejected_at ? "out" : "");
-      const c0 = el("td"); if (!r.added_at) { const c = el("input"); c.type = "checkbox"; c.checked = bPick.has(r.email); c.setAttribute("aria-label", "Cocher " + r.email); c.onchange = () => { c.checked ? bPick.add(r.email) : bPick.delete(r.email); bTick(); }; c0.append(c); }
-      const c1 = el("td"); c1.append(el("div", "email", r.email)); const use = (r.use || "").split(",").filter(Boolean).map((u) => USE[u] || u).join(", "); if (use) c1.append(el("div", "sub", "Pour : " + use));
-      const c2 = el("td"); c2.append(el("span", "verdict v-" + r.v.k, r.v.label)); for (const w of r.v.why) c2.append(el("span", "why", w));
-      if ((r.signals || []).some(watched)) c2.append(el("span", "why", sigFr(r.signals.find(watched).t)));
-      const c3 = el("td", "sub"); const where = [flag(r.country) + (r.country && regions ? regions.of(r.country) || r.country : r.country || "") + (r.city ? " · " + r.city : ""), r.device, r.network, r.lang ? "site en " + r.lang + (r.source ? " · venu de " + r.source : "") : "", r.fill_ms > 0 ? "rempli en " + Math.round(r.fill_ms / 1000) + " s" : ""].filter(Boolean);
-      if (!where.length) where.push("— (inscrit avant décembre 2026)"); for (const w of where) c3.append(el("div", null, w));
-      const c4 = el("td", "sub", fmt(r.joined_at));
-      const st = bState(r), c5 = el("td"); c5.append(el("span", "pill " + st[0], st[1]));
-      const c6 = el("td"), acts = el("div", "acts"); c6.append(acts);
-      if (!r.confirmed_at && !r.rejected_at) acts.append(btn(null, "Voir l'e-mail", () => bSee(r.email)));
-      acts.append(btn(null, r.rejected_at ? "Remettre" : "Mettre de côté", () => bReject([r.email], !!r.rejected_at)));
-      tr.append(c0, c1, c2, c3, c4, c5, c6); body.append(tr);
+      const tr = el("tr");
+      const c0 = el("td", "ck"); c0.hidden = !pick;
+      if (pick) { const c = el("input"); c.type = "checkbox"; c.checked = bPick.has(r.email); c.setAttribute("aria-label", "Cocher " + r.email); c.onchange = () => { c.checked ? bPick.add(r.email) : bPick.delete(r.email); bTick(); }; c0.append(c); tr.onclick = (e) => { if (e.target !== c && e.target.tagName !== "BUTTON") { c.checked = !c.checked; c.onchange(); } }; }
+      const c1 = el("td"); c1.append(el("div", "email", r.email));
+      const use = (r.use || "").split(",").filter(Boolean).map((u) => USE[u] || u).join(", ");
+      const meta = [use, bStep === "asked" && r.asked_at ? "e-mail envoyé " + ago(r.asked_at) : "", bStep === "added" && r.added_at ? "ajouté le " + fmt(r.added_at) : ""].filter(Boolean).join(" · ");
+      if (meta) c1.append(el("div", "sub", meta));
+      if (bStep === "new") c1.append(btn("link see", "Voir l'e-mail", () => bSee(r.email)));
+      const c2 = el("td"); c2.append(el("span", "verdict v-" + r.v.k, r.v.label));
+      const why = r.v.why.concat((r.signals || []).filter(watched).map((s) => sigFr(s.t)));
+      if (why.length) c2.append(el("span", "why", why.join(" · ")));
+      const c3 = el("td", "sub"); c3.append(el("div", null, flag(r.country) + (r.country && regions ? regions.of(r.country) || r.country : r.country || "–") + (r.city ? " · " + r.city : "")));
+      const tech = [r.device, r.network].filter(Boolean).join(" · "); if (tech) c3.append(el("div", null, tech));
+      tr.append(c0, c1, c2, c3, el("td", "sub", fmt(r.joined_at))); body.append(tr);
     }
-    $("bHow").textContent = bOs === "iphone" ? "App Store Connect → TestFlight → groupe Testeurs → Testeurs → + → Importer un CSV. Seuls les e-mails confirmés et pas mis de côté y vont. Puis marque-les comme ajoutés ici."
-      : "Play Console → Tests → Test fermé → Testeurs → la liste d'e-mails → Importer un CSV. Seuls les e-mails confirmés et pas mis de côté y vont. Puis marque-les comme ajoutés ici.";
-    $("bCopy").disabled = $("bCsv").disabled = $("bMark").disabled = !bReady().length;
     bTick();
   }
+  // The step's sentence and its buttons, with the number they act on.
   function bTick() {
-    const mine = bMine(), picked = mine.filter((r) => bPick.has(r.email));
-    const toAsk = picked.filter((r) => !r.confirmed_at && !r.rejected_at), toAside = picked.filter((r) => !r.rejected_at);
-    $("bAsk").textContent = "Envoyer l'e-mail de confirmation" + (toAsk.length ? " (" + toAsk.length + ")" : "");
-    $("bAsk").disabled = !toAsk.length || betaData.mail === false; $("bAside").textContent = "Mettre de côté" + (toAside.length ? " (" + toAside.length + ")" : ""); $("bAside").disabled = !toAside.length;
-    const boxes = mine.filter((r) => !r.added_at); $("bAll").checked = boxes.length > 0 && boxes.every((r) => bPick.has(r.email));
-    $("bCount").textContent = picked.length ? plural(picked.length, "coché", "cochés") : "";
+    const picked = bPicked(), n = picked.length, list = bList(), store = bOs === "iphone" ? "TestFlight" : "Google Play";
+    const [lead, how] = STEP_LEAD[bStep];
+    $("bLead").textContent = lead;
+    $("bHow").textContent = bStep === "ready" ? (bOs === "iphone" ? "App Store Connect → TestFlight → groupe Testeurs → + → Importer un CSV, puis marque-les comme ajoutés." : "Play Console → Tests → Test fermé → Testeurs → Importer un CSV, puis marque-les comme ajoutés.") : how;
+    const acts = $("bActs"); acts.textContent = "";
+    const add = (cls, label, k, fn) => { const b = btn(cls, label + (k ? " (" + k + ")" : ""), fn); b.disabled = !k; acts.append(b); };
+    if (PICK.has(bStep)) {
+      const all = list.filter((r) => !bPick.has(r.email)).length === 0 && list.length;
+      $("bAll").checked = !!all;
+      if (bStep === "new") { add("primary", "Envoyer l'e-mail", betaData.mail === false ? 0 : n, () => bAskConfirm("Envoyer l'e-mail de confirmation à " + plural(n, "adresse", "adresses") + " ?", picked, () => bSend(picked), "Oui, envoyer")); add(null, "Mettre à la corbeille", n, () => bReject(picked, false)); }
+      if (bStep === "asked") { add("primary", "Relancer", betaData.mail === false ? 0 : n, () => bAskConfirm("Renvoyer l'e-mail de confirmation à " + plural(n, "adresse", "adresses") + " ?", picked, () => bSend(picked), "Oui, relancer")); add(null, "Mettre à la corbeille", n, () => bReject(picked, false)); }
+      if (bStep === "bin") { add("primary", "Remettre", n, () => bReject(picked, true)); add("danger", "Supprimer définitivement", n, () => bDelete(picked)); }
+      const humans = list.filter((r) => r.v.k === "human" && !bPick.has(r.email));
+      if (bStep === "new" && humans.length) acts.append(btn("link", "Cocher les " + plural(humans.length, "humain", "humains"), () => { humans.forEach((r) => bPick.add(r.email)); drawBeta(); }));
+    } else if (bStep === "ready") {
+      const k = list.length;
+      add("primary", "Copier les e-mails", k, async () => { const l = list.map((r) => r.email); try { await navigator.clipboard.writeText(l.join(", ")); toast(plural(l.length, "e-mail copié", "e-mails copiés")); } catch (_) { toast(l.join(", ")); } });
+      add(null, "Télécharger le CSV", k, () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([list.map((r) => r.email).join("\n") + "\n"], { type: "text/csv" })); a.download = "mouseos-testeurs-" + bOs + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+      add(null, "Marquer comme ajoutés", k, () => { const l = list.map((r) => r.email); bAskConfirm("Marquer " + plural(l.length, "inscrit", "inscrits") + " comme ajoutés aux testeurs " + store + " ?", l, async () => { await api("beta", { op: "added", emails: l }); toast("Marqués comme ajoutés"); await loadBeta(); }, "Oui, marquer"); });
+    }
   }
   // An inline confirmation (no browser dialog): what will happen, to whom, then the button that does it.
-  function bAskConfirm(text, list, go, label) {
+  function bAskConfirm(text, list, go, label, typed) {
     const box = $("bConfirm"); box.textContent = ""; box.hidden = false;
     box.append(el("b", null, text), el("div", "mono", list.slice(0, 15).join("\n") + (list.length > 15 ? "\n… et " + (list.length - 15) + " autres" : "")));
-    const row = el("div", "row"); row.append(btn("primary", label, async (e) => { e.target.disabled = true; try { await go(); } catch (err) { toast(err.message); } box.hidden = true; }), btn(null, "Annuler", () => box.hidden = true)); box.append(row);
-    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    let inp = null; if (typed) { box.append(el("div", "sub", "Pour confirmer, tape : " + typed)); inp = el("input"); inp.autocomplete = "off"; inp.placeholder = typed; inp.style.maxWidth = "320px"; box.append(inp); }
+    const ok = btn(typed ? "solid-bad" : "primary", label, async () => { ok.disabled = true; try { await go(inp && inp.value.trim()); box.hidden = true; } catch (err) { toast(err.message); ok.disabled = false; } });
+    if (inp) { ok.disabled = true; inp.oninput = () => ok.disabled = inp.value.trim() !== typed; }
+    const row = el("div", "row"); row.append(ok, btn(null, "Annuler", () => box.hidden = true)); box.append(row);
+    (inp || ok).focus(); box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   async function bReject(list, undo) {
-    await api("beta", { op: "reject", emails: list, undo }); list.forEach((e) => bPick.delete(e));
-    toast(undo ? "Remis dans la liste" : plural(list.length, "inscrit mis de côté", "inscrits mis de côté")); await loadBeta();
+    await api("beta", { op: "reject", emails: list, undo }).catch((e) => { toast(e.message); throw e; }); list.forEach((e) => bPick.delete(e));
+    toast(undo ? plural(list.length, "inscrit remis", "inscrits remis") : plural(list.length, "inscrit mis à la corbeille", "inscrits mis à la corbeille")); await loadBeta();
+  }
+  // Remove for good from the bin only (junk, or someone who asked to be erased): typed confirmation, like the accounts triage.
+  function bDelete(list) {
+    bAskConfirm("Supprimer définitivement " + plural(list.length, "adresse", "adresses") + " ? " + (list.length > 1 ? "Elles disparaissent" : "Elle disparaît") + " de la base, sans retour.", list, async (typed) => {
+      const r = await api("beta", { op: "delete", emails: list, confirm: typed }); list.forEach((e) => bPick.delete(e)); toast(plural(r.deleted, "adresse supprimée", "adresses supprimées")); await loadBeta();
+    }, "Supprimer définitivement", "SUPPRIMER " + list.length);
   }
   async function bSend(list) {
     const r = await api("beta", { op: "ask", emails: list }); list.forEach((e) => bPick.delete(e));
@@ -1157,15 +1356,9 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     const row = el("div", "row"); row.append(btn("primary", "Envoyer à cette adresse", () => { $("drawer").hidden = true; bAskConfirm("Envoyer l'e-mail de confirmation à cette adresse ?", [email], () => bSend([email]), "Oui, envoyer"); })); d.append(row);
     $("drawer").hidden = false;
   }
-  $("bOs").querySelectorAll("button").forEach((b) => b.onclick = () => { bOs = b.dataset.os; $("bOs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("bConfirm").hidden = true; drawBeta(); });
-  $("bKind").querySelectorAll("button").forEach((b) => b.onclick = () => { bKind = b.dataset.k; $("bKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawBeta(); });
-  $("bAll").onchange = () => { for (const r of bMine().filter((x) => !x.added_at)) $("bAll").checked ? bPick.add(r.email) : bPick.delete(r.email); drawBeta(); };
-  $("bPickHumans").onclick = () => { for (const r of bMine()) if (!r.rejected_at && !r.confirmed_at && r.v.k === "human") bPick.add(r.email); drawBeta(); };
-  $("bAsk").onclick = () => { const l = bMine().filter((r) => bPick.has(r.email) && !r.confirmed_at && !r.rejected_at).map((r) => r.email); bAskConfirm("Envoyer l'e-mail de confirmation à " + plural(l.length, "adresse", "adresses") + " ? Chacun le reçoit dans sa langue.", l, () => bSend(l), "Oui, envoyer"); };
-  $("bAside").onclick = () => { const l = bMine().filter((r) => bPick.has(r.email) && !r.rejected_at).map((r) => r.email); bAskConfirm("Mettre de côté " + plural(l.length, "inscrit", "inscrits") + " ? Ils ne seront jamais dans la liste des testeurs (tu peux les remettre).", l, () => bReject(l, false), "Oui, mettre de côté"); };
-  $("bCopy").onclick = async () => { const l = bReady().map((r) => r.email); try { await navigator.clipboard.writeText(l.join(", ")); toast(plural(l.length, "e-mail copié", "e-mails copiés")); } catch (_) { toast(l.join(", ")); } };
-  $("bCsv").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([bReady().map((r) => r.email).join("\n") + "\n"], { type: "text/csv" })); a.download = "mouseos-testeurs-" + bOs + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-  $("bMark").onclick = () => { const l = bReady().map((r) => r.email); bAskConfirm("Marquer " + plural(l.length, "inscrit", "inscrits") + " comme ajoutés aux testeurs " + (bOs === "iphone" ? "TestFlight" : "Google Play") + " ?", l, async () => { await api("beta", { op: "added", emails: l }); toast("Marqués comme ajoutés"); await loadBeta(); }, "Oui, marquer"); };
+  const bSeg = (id, key, set) => $(id).querySelectorAll("button").forEach((b) => b.onclick = () => { set(b.dataset[key]); $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); bPick = new Set(); $("bConfirm").hidden = true; drawBeta(); });
+  bSeg("bStep", "s", (v) => bStep = v); bSeg("bOs", "os", (v) => bOs = v);
+  $("bAll").onchange = () => { for (const r of bList()) $("bAll").checked ? bPick.add(r.email) : bPick.delete(r.email); drawBeta(); };
 
   function start() { $("login").hidden = true; $("app").hidden = false; $("me").textContent = session.email || ""; load(); }
   session = store.get();
