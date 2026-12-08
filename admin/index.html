@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C4Gd+oRW2Uk3vcZPjY6J3DmlrtUFvr78hfuRt5JWJg8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QedBUnez5O8NKG0lHAHQZrB7n2qCHtpd8sLYb1FwLPU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -189,6 +189,15 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .triage .sect{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:14px 0 4px;border-bottom:1px solid var(--line)}
 .triage .sect span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
 .triage .tres{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ok-soft);color:var(--ink);font-size:14px}.triage .tres.bad{background:var(--bad-soft)}
+/* Bêta: the sign-ups of beta.mouseos.app */
+.verdict{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.v-human{color:var(--ok);background:var(--ok-soft)}.v-doubt{color:var(--warn);background:var(--warn-soft)}.v-bot{color:var(--bad);background:var(--bad-soft)}
+.why{display:block;color:var(--soft);font-size:12px;margin-top:4px;max-width:30ch}
+#beta td{vertical-align:top}#beta tbody tr{cursor:default}#beta tr.out td{opacity:.55}
+#beta td input[type=checkbox],#bAll{width:18px;height:18px;margin:2px 0 0;accent-color:var(--signal)}
+#beta .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#beta .acts button{padding:5px 10px;font-size:13px}
+.confirm-box{display:flex;flex-direction:column;gap:10px}.confirm-box .mono{white-space:pre-line}
+.mailf{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -261,6 +270,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabSubs" aria-selected="true">Abonnés</button>
     <button type="button" role="tab" id="tabUsage" aria-selected="false">Utilisation</button>
+    <button type="button" role="tab" id="tabBeta" aria-selected="false">Bêta</button>
     <button type="button" role="tab" id="tabSettings" aria-selected="false">Réglages</button>
   </div>
   <section id="usage" hidden>
@@ -321,6 +331,38 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     <thead><tr><th>Compte</th><th>État</th><th>Formule</th><th>Date</th><th>Appareil</th><th>Inscrit</th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody>
   </table></div>
+  </section>
+  <section id="beta" hidden>
+  <div id="bWarn" class="notice" hidden></div>
+  <div class="tiles" id="bTiles"></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Téléphone" id="bOs">
+      <button type="button" data-os="android" aria-pressed="true">Android</button>
+      <button type="button" data-os="iphone" aria-pressed="false">iPhone</button>
+    </div>
+    <div class="seg" role="group" aria-label="Trier" id="bKind">
+      <button type="button" data-k="all" aria-pressed="true">Tous</button>
+      <button type="button" data-k="human" aria-pressed="false">Humains</button>
+      <button type="button" data-k="doubt" aria-pressed="false">Doutes</button>
+      <button type="button" data-k="bot" aria-pressed="false">Bots probables</button>
+      <button type="button" data-k="aside" aria-pressed="false">Mis de côté</button>
+    </div>
+  </div>
+  <div class="bar">
+    <button type="button" id="bAsk" class="primary" disabled>Envoyer l'e-mail de confirmation</button>
+    <button type="button" id="bAside" disabled>Mettre de côté</button>
+    <button type="button" id="bPickHumans">Cocher les humains en attente</button>
+    <span class="sub" id="bCount"></span>
+  </div>
+  <div id="bConfirm" class="triage confirm-box" hidden></div>
+  <div class="tbl"><table>
+    <thead><tr><th><input type="checkbox" id="bAll" aria-label="Tout cocher"></th><th>Inscrit</th><th>Tri</th><th>D'où</th><th>Date</th><th>État</th><th></th></tr></thead>
+    <tbody id="bRows"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+  </table></div>
+  <div class="panel" style="margin-top:12px"><h2>Ajouter les prêts aux testeurs</h2>
+    <div class="note" id="bHow"></div>
+    <div class="row"><button type="button" id="bCopy">Copier les prêts</button><button type="button" id="bCsv">CSV des prêts</button><button type="button" id="bMark">Marquer les prêts comme ajoutés</button></div>
+  </div>
   </section>
   <section id="settings" hidden>
   <div class="panel" style="margin-bottom:12px"><h2>Services</h2><div class="state" id="sState"></div>
@@ -418,7 +460,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     if (r.status === 401) { signOut(); throw new Error("Session expirée, reconnecte-toi."); }
     if (r.status === 403 && j.code === "mfa_required") { const s0 = session; store.set(null); session = null; mfa(s0).catch(() => signOut()); throw new Error("forbidden"); }
     if (r.status === 403) { signOut("Ce compte n'a pas accès à l'administration."); throw new Error("forbidden"); }
-    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", too_many: "Trop de comptes à la fois (200 max)." })[j.code] || j.message || "Erreur " + r.status);
+    if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", beta_key_refused: "Le Worker bêta refuse la clé : BACKOFFICE_KEY (Worker) et BETA_BACKOFFICE_KEY (Supabase) doivent être identiques.", too_many: "Trop de comptes à la fois (200 max)." })[j.code] || j.message || "Erreur " + r.status);
     return j;
   }
 
@@ -433,7 +475,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   });
   $("out").onclick = async () => { try { await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access } }); } catch (_) {} signOut(); };
   // Actualiser: everything again (accounts, PostHog, RevenueCat-only installs), redrawn where it is shown
-  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; load(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); };
+  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; betaData = null; load(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
 
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
@@ -791,7 +833,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     ["Plantages", "PostHog, suivi des erreurs", "https://eu.posthog.com/project/353979/error_tracking"],
     ["Google Play", "Console, avis, versions", "https://play.google.com/console"],
     ["App Store", "App Store Connect, TestFlight", "https://appstoreconnect.apple.com/apps"],
-    ["Bêta", "Inscriptions bêta", "https://beta.mouseos.app/admin"],
+    ["Cloudflare", "Inscriptions bêta (Worker, base D1)", "https://dash.cloudflare.com/eae8cc7266cc4bc1885b4d18e80f3f14/workers/d1/databases/8ed2776b-cc6a-49de-9836-7b0c65c10968"],
   ];
   function drawState() {
     const acc = (data && data.accounts) || [], byId = (id) => (acc.find((a) => a.id === id) || {}).email;
@@ -802,6 +844,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
       [!data ? "" : !data.revenuecat || rcErr ? "off" : "", "RevenueCat", !data ? "…" : !data.revenuecat ? "Clé absente" : rcErr ? "Clé refusée" : "Clé acceptée"],
       [!u ? "" : u.posthog ? "" : "off", "PostHog", !u ? "…" : u.posthog ? "Statistiques branchées" : "Clé absente"],
       [t ? (inst.go.length ? "warn" : "") : "", "Comptes ↔ RevenueCat", t ? plural(t.linked, "client relié", "clients reliés") + " sur " + t.rc_customers + (inst.go.length ? " · " + inst.go.length + " à trier" : "") : "…"],
+      [!betaData ? "" : betaData.beta === false ? "off" : "", "Inscriptions bêta", !betaData ? "…" : betaData.beta === false ? "Clé BETA_BACKOFFICE_KEY absente" : plural(betaData.testers.length, "inscrit", "inscrits")],
       ["", "Double authentification", "Active"],
       ["", "Comptes protégés", "Toi et " + (byId(REVIEW) || "review@mouseos.app")],
     ];
@@ -813,14 +856,14 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     settingsLoaded = true; drawState();
     const lk = $("sLinks"); if (!lk.childNodes.length) for (const [n, d, h] of LINKS) { const a = el("a", "lnk"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, n + " ↗"), el("span", null, d)); lk.append(a); }
     const c = $("sCheck"); c.disabled = true;
-    inst = null; await Promise.all([ensureUsage(), loadInstalls()]); drawState(); c.disabled = false;
+    inst = null; await Promise.all([ensureUsage(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
   }
   $("sCheck").onclick = settingsLoad;
   function reopen(id) { const r = rows.find((x) => x.a.id === id); if (r) open(r); }
   $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("drawer").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("drawer").hidden = true; });
 
-  document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
+  document.querySelectorAll("#subs .seg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll("#subs .seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
   $("q").addEventListener("input", render); $("tests").addEventListener("change", render);
   $("triageBtn").onclick = openTriage;
   $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); for (const o of inst ? inst.go : []) instPick.add(o.id); drawTriage(); };
@@ -830,11 +873,12 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
   // ---- Utilisation (PostHog, anonymous totals) ----
   let usage = null;
   function tab(which) {
-    for (const [t, id] of [["tabSubs", "subs"], ["tabUsage", "usage"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
+    for (const [t, id] of [["tabSubs", "subs"], ["tabUsage", "usage"], ["tabBeta", "beta"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
+    if (which === "beta" && !betaData) loadBeta().catch(() => {});
     if (which === "usage" && !usageDrawn) loadUsage();
     if (which === "settings" && !settingsLoaded) settingsLoad();
   }
-  $("tabSubs").onclick = () => tab("subs"); $("tabUsage").onclick = () => tab("usage"); $("tabSettings").onclick = () => tab("settings");
+  $("tabSubs").onclick = () => tab("subs"); $("tabUsage").onclick = () => tab("usage"); $("tabBeta").onclick = () => tab("beta"); $("tabSettings").onclick = () => tab("settings");
   const PLAT = { android: "Android", ios: "iPhone", macos: "Mac", windows: "Windows", linux: "Linux" };
   const COLORS = { android: "#3ddc84", ios: "#8e8e93", macos: "#ff5a14", windows: "#2b88d8", linux: "#e9b000" };
   const FEAT = { pad: "Pavé tactile", keyboard: "Clavier", media: "Médias", music: "Musique", scroll: "Défilement", laser: "Laser", launcher: "Raccourcis", settings: "Réglages", slides: "Présentation", tv: "Télé", air: "Air", screen: "Écran", clipboard: "Presse-papiers" };
@@ -1001,6 +1045,127 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
     let names; try { names = new Intl.DisplayNames(["fr"], { type: "region" }); } catch (_) { names = null; }
     bars($("uCountry"), ok(usage.countries).map(([c, u]) => [c && names ? (names.of(c) || c) : (c || "Inconnu"), u]));
   }
+
+
+  // ---- Bêta: who signed up on mouseos.app/#beta (Cloudflare Worker beta.mouseos.app + D1, read through the admin function) ----
+  // Each sign-up gets a verdict from the Worker's signals: human, doubt or likely bot. You decide: set aside, send the e-mail.
+  let betaData = null, bOs = "android", bKind = "all", bPick = new Set(), bPending = null;
+  const SIG = [
+    [/^Throwaway inbox$/, () => "Boîte e-mail jetable"],
+    [/^Typo in the domain \((.*)\)$/, (m) => "Faute dans le domaine (" + m[1] + ")"],
+    [/^Random-looking address$/, () => "Adresse tapée au hasard"],
+    [/^From a server: (.*)$/, (m) => "Depuis un serveur : " + m[1]],
+    [/^Not a browser \((.*)\)$/, (m) => "Pas un navigateur (" + m[1] + ")"],
+    [/^Sent without the site's script$/, () => "Envoyé sans passer par le site"],
+    [/^Filled in (.*) s$/, (m) => "Formulaire rempli en " + m[1].replace(".", ",") + " s"],
+    [/^(\d+) sign-ups from this network within an hour$/, (m) => m[1] + " inscriptions du même réseau en une heure"],
+    [/^Same name, other domain$/, () => "Même nom avec un autre domaine"],
+    [/^Not a Gmail address: Play needs a Google account$/, () => "Pas une adresse Gmail : Play veut un compte Google"],
+    [/^Has not confirmed the email$/, () => "N'a pas confirmé son e-mail"],
+    [/^Never asked to confirm$/, () => "E-mail de confirmation pas encore envoyé"],
+    [/^Watched country \((.*)\).*$/, (m) => "Pays surveillé (" + m[1] + ") : mis de côté d'office"],
+  ];
+  const sigFr = (t) => { for (const [re, f] of SIG) { const m = re.exec(t); if (m) return f(m); } return t; };
+  const watched = (s) => /^Watched country/.test(s.t);
+  // bot or unusable address → likely bot; something odd (or not a Google account on Android) → doubt; else human.
+  function verdict(r) {
+    const sig = (r.signals || []).filter((s) => !watched(s));
+    const bad = sig.filter((s) => s.k === "bot" || s.k === "bad"), odd = sig.filter((s) => s.k === "warn" || s.k === "info");
+    if (bad.length) return { k: "bot", label: "Bot probable", why: bad.concat(odd).map((s) => sigFr(s.t)) };
+    if (odd.length) return { k: "doubt", label: "Doute", why: odd.map((s) => sigFr(s.t)) };
+    return { k: "human", label: "Humain", why: [] };
+  }
+  const bState = (r) => r.rejected_at ? ["p-free", "Mis de côté"] : r.added_at ? ["p-ok", "Ajouté le " + fmt(r.added_at)] : r.confirmed_at ? ["p-trial", "Prêt"] : r.asked_at ? ["p-warn", "E-mail envoyé " + ago(r.asked_at)] : ["p-free", "En attente"];
+  const bMine = () => (betaData && betaData.testers || []).filter((r) => (r.platform || "android") === bOs);
+  const bReady = () => bMine().filter((r) => r.confirmed_at && !r.rejected_at && !r.added_at);
+  const flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) + " " : "";
+  let regions; try { regions = new Intl.DisplayNames(["fr"], { type: "region" }); } catch (_) { regions = null; }
+  const USE = { computer: "Ordinateur", tv: "Télé", slides: "Présentation" };
+  async function loadBeta() {
+    $("bRows").textContent = ""; const tr = el("tr"), td = el("td", "empty", "Chargement…"); td.colSpan = 7; tr.append(td); $("bRows").append(tr);
+    try { betaData = await api("beta", { op: "list" }); }
+    catch (e) { betaData = null; td.textContent = e.message; throw e; }
+    drawBeta(); if (settingsLoaded) drawState();
+  }
+  function drawBeta() {
+    const off = betaData && betaData.beta === false;
+    $("bWarn").hidden = !off && betaData.mail !== false;
+    $("bWarn").textContent = off ? "Les inscriptions bêta ne sont pas encore branchées : il manque la clé BETA_BACKOFFICE_KEY dans Supabase (Edge Functions → Secrets) et BACKOFFICE_KEY sur le Worker bêta."
+      : "Les e-mails de confirmation sont coupés : le Worker bêta n'a pas de clé RESEND_API_KEY.";
+    if (off) { $("bRows").textContent = ""; return; }
+    const mine = bMine(), all = betaData.testers;
+    for (const r of all) r.v = verdict(r);
+    // tiles: this phone's list
+    const t = $("bTiles"); t.textContent = "";
+    const tile = (n, label, cls) => { const d = el("div", "tile" + (cls ? " " + cls : "")); d.append(el("b", null, String(n)), el("span", null, label)); t.append(d); };
+    const live = mine.filter((r) => !r.rejected_at);
+    tile(mine.length, "inscrits"); tile(bReady().length, "prêts à ajouter", "hl"); tile(live.filter((r) => !r.confirmed_at).length, "pas confirmés");
+    tile(live.filter((r) => r.v.k === "bot").length, "bots probables", live.some((r) => r.v.k === "bot") ? "bad" : ""); tile(mine.filter((r) => r.rejected_at).length, "mis de côté");
+    for (const b of $("bOs").querySelectorAll("button")) { const n = all.filter((r) => (r.platform || "android") === b.dataset.os).length; b.textContent = (b.dataset.os === "iphone" ? "iPhone" : "Android") + " · " + n; }
+    const list = mine.filter((r) => bKind === "all" ? true : bKind === "aside" ? !!r.rejected_at : !r.rejected_at && r.v.k === bKind);
+    const body = $("bRows"); body.textContent = "";
+    if (!list.length) { const tr = el("tr"), td = el("td", "empty", "Personne ici."); td.colSpan = 7; tr.append(td); body.append(tr); }
+    for (const r of list) {
+      const tr = el("tr", r.rejected_at ? "out" : "");
+      const c0 = el("td"); if (!r.added_at) { const c = el("input"); c.type = "checkbox"; c.checked = bPick.has(r.email); c.setAttribute("aria-label", "Cocher " + r.email); c.onchange = () => { c.checked ? bPick.add(r.email) : bPick.delete(r.email); bTick(); }; c0.append(c); }
+      const c1 = el("td"); c1.append(el("div", "email", r.email)); const use = (r.use || "").split(",").filter(Boolean).map((u) => USE[u] || u).join(", "); if (use) c1.append(el("div", "sub", "Pour : " + use));
+      const c2 = el("td"); c2.append(el("span", "verdict v-" + r.v.k, r.v.label)); for (const w of r.v.why) c2.append(el("span", "why", w));
+      if ((r.signals || []).some(watched)) c2.append(el("span", "why", sigFr(r.signals.find(watched).t)));
+      const c3 = el("td", "sub"); const where = [flag(r.country) + (r.country && regions ? regions.of(r.country) || r.country : r.country || "") + (r.city ? " · " + r.city : ""), r.device, r.network, r.lang ? "site en " + r.lang + (r.source ? " · venu de " + r.source : "") : "", r.fill_ms > 0 ? "rempli en " + Math.round(r.fill_ms / 1000) + " s" : ""].filter(Boolean);
+      if (!where.length) where.push("— (inscrit avant décembre 2026)"); for (const w of where) c3.append(el("div", null, w));
+      const c4 = el("td", "sub", fmt(r.joined_at));
+      const st = bState(r), c5 = el("td"); c5.append(el("span", "pill " + st[0], st[1]));
+      const c6 = el("td"), acts = el("div", "acts"); c6.append(acts);
+      if (!r.confirmed_at && !r.rejected_at) acts.append(btn(null, "Voir l'e-mail", () => bSee(r.email)));
+      acts.append(btn(null, r.rejected_at ? "Remettre" : "Mettre de côté", () => bReject([r.email], !!r.rejected_at)));
+      tr.append(c0, c1, c2, c3, c4, c5, c6); body.append(tr);
+    }
+    $("bHow").textContent = bOs === "iphone" ? "App Store Connect → TestFlight → groupe Testeurs → Testeurs → + → Importer un CSV. Seuls les e-mails confirmés et pas mis de côté y vont. Puis marque-les comme ajoutés ici."
+      : "Play Console → Tests → Test fermé → Testeurs → la liste d'e-mails → Importer un CSV. Seuls les e-mails confirmés et pas mis de côté y vont. Puis marque-les comme ajoutés ici.";
+    $("bCopy").disabled = $("bCsv").disabled = $("bMark").disabled = !bReady().length;
+    bTick();
+  }
+  function bTick() {
+    const mine = bMine(), picked = mine.filter((r) => bPick.has(r.email));
+    const toAsk = picked.filter((r) => !r.confirmed_at && !r.rejected_at), toAside = picked.filter((r) => !r.rejected_at);
+    $("bAsk").textContent = "Envoyer l'e-mail de confirmation" + (toAsk.length ? " (" + toAsk.length + ")" : "");
+    $("bAsk").disabled = !toAsk.length || betaData.mail === false; $("bAside").textContent = "Mettre de côté" + (toAside.length ? " (" + toAside.length + ")" : ""); $("bAside").disabled = !toAside.length;
+    const boxes = mine.filter((r) => !r.added_at); $("bAll").checked = boxes.length > 0 && boxes.every((r) => bPick.has(r.email));
+    $("bCount").textContent = picked.length ? plural(picked.length, "coché", "cochés") : "";
+  }
+  // An inline confirmation (no browser dialog): what will happen, to whom, then the button that does it.
+  function bAskConfirm(text, list, go, label) {
+    const box = $("bConfirm"); box.textContent = ""; box.hidden = false;
+    box.append(el("b", null, text), el("div", "mono", list.slice(0, 15).join("\n") + (list.length > 15 ? "\n… et " + (list.length - 15) + " autres" : "")));
+    const row = el("div", "row"); row.append(btn("primary", label, async (e) => { e.target.disabled = true; try { await go(); } catch (err) { toast(err.message); } box.hidden = true; }), btn(null, "Annuler", () => box.hidden = true)); box.append(row);
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  async function bReject(list, undo) {
+    await api("beta", { op: "reject", emails: list, undo }); list.forEach((e) => bPick.delete(e));
+    toast(undo ? "Remis dans la liste" : plural(list.length, "inscrit mis de côté", "inscrits mis de côté")); await loadBeta();
+  }
+  async function bSend(list) {
+    const r = await api("beta", { op: "ask", emails: list }); list.forEach((e) => bPick.delete(e));
+    toast("E-mail envoyé à " + r.sent + " sur " + list.length); await loadBeta();
+  }
+  async function bSee(email) {
+    const m = await api("beta", { op: "mail", email }).catch((e) => { toast(e.message); return null; }); if (!m) return;
+    const d = $("dIn"); d.textContent = "";
+    const head = el("div", "dh"), t = el("div"); t.append(el("div", "email", m.subject), el("div", "sub", "De " + m.from + " · à " + m.to));
+    head.append(t, btn(null, "Fermer", () => $("drawer").hidden = true)); d.append(head);
+    const f = el("iframe", "mailf"); f.title = "Aperçu de l'e-mail"; f.setAttribute("sandbox", ""); f.srcdoc = m.html; d.append(f);
+    const row = el("div", "row"); row.append(btn("primary", "Envoyer à cette adresse", () => { $("drawer").hidden = true; bAskConfirm("Envoyer l'e-mail de confirmation à cette adresse ?", [email], () => bSend([email]), "Oui, envoyer"); })); d.append(row);
+    $("drawer").hidden = false;
+  }
+  $("bOs").querySelectorAll("button").forEach((b) => b.onclick = () => { bOs = b.dataset.os; $("bOs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("bConfirm").hidden = true; drawBeta(); });
+  $("bKind").querySelectorAll("button").forEach((b) => b.onclick = () => { bKind = b.dataset.k; $("bKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawBeta(); });
+  $("bAll").onchange = () => { for (const r of bMine().filter((x) => !x.added_at)) $("bAll").checked ? bPick.add(r.email) : bPick.delete(r.email); drawBeta(); };
+  $("bPickHumans").onclick = () => { for (const r of bMine()) if (!r.rejected_at && !r.confirmed_at && r.v.k === "human") bPick.add(r.email); drawBeta(); };
+  $("bAsk").onclick = () => { const l = bMine().filter((r) => bPick.has(r.email) && !r.confirmed_at && !r.rejected_at).map((r) => r.email); bAskConfirm("Envoyer l'e-mail de confirmation à " + plural(l.length, "adresse", "adresses") + " ? Chacun le reçoit dans sa langue.", l, () => bSend(l), "Oui, envoyer"); };
+  $("bAside").onclick = () => { const l = bMine().filter((r) => bPick.has(r.email) && !r.rejected_at).map((r) => r.email); bAskConfirm("Mettre de côté " + plural(l.length, "inscrit", "inscrits") + " ? Ils ne seront jamais dans la liste des testeurs (tu peux les remettre).", l, () => bReject(l, false), "Oui, mettre de côté"); };
+  $("bCopy").onclick = async () => { const l = bReady().map((r) => r.email); try { await navigator.clipboard.writeText(l.join(", ")); toast(plural(l.length, "e-mail copié", "e-mails copiés")); } catch (_) { toast(l.join(", ")); } };
+  $("bCsv").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([bReady().map((r) => r.email).join("\n") + "\n"], { type: "text/csv" })); a.download = "mouseos-testeurs-" + bOs + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  $("bMark").onclick = () => { const l = bReady().map((r) => r.email); bAskConfirm("Marquer " + plural(l.length, "inscrit", "inscrits") + " comme ajoutés aux testeurs " + (bOs === "iphone" ? "TestFlight" : "Google Play") + " ?", l, async () => { await api("beta", { op: "added", emails: l }); toast("Marqués comme ajoutés"); await loadBeta(); }, "Oui, marquer"); };
 
   function start() { $("login").hidden = true; $("app").hidden = false; $("me").textContent = session.email || ""; load(); }
   session = store.get();
