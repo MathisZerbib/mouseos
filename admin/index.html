@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Ab9cv4ze6EIyARaB+5fFH2ln/h+5B3BEt+RyP+JSIo='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-snGPkYREF0yHCn9Dictwam/EMFb5Rex2Z4rCeMoK2dc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -142,9 +142,12 @@ tbody tr:first-child td{border-top:0}
 .alert{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:12px;background:var(--chip)}
 .alert .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--soft)}
 .alert.bad .dot{background:var(--bad)}.alert.warn .dot{background:var(--warn)}.alert.ok .dot{background:var(--ok)}
-.alert b{font-weight:650}.alert .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;text-align:right;line-height:1.1}
+.alert>div{min-width:0}.alert .sub{overflow-wrap:anywhere}.alert b{font-weight:650}.alert .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;text-align:right;line-height:1.1}
 .alert .n small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .alert .fix,.ptbl .fix{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:6px;padding:1px 7px}
+.alert .fix.back,.ptbl .fix.back{color:var(--bad);background:var(--bad-soft)}
+details.done{margin-top:4px}details.done summary{cursor:pointer;padding:8px 2px;color:var(--soft);font-size:13.5px;font-weight:600}
+details.done .alert{opacity:.72}
 .alert a{color:var(--signal);font-size:12.5px}
 .alert .go{align-self:center;padding:6px 12px;font-size:13px;border-radius:999px}
 .todo{margin-bottom:14px}.todo .alert{grid-template-columns:auto 1fr auto}
@@ -682,11 +685,6 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const linked = new Set(ok(usage && usage.linked).map((x) => x[0])), n = fresh.filter((r) => linked.has(r.a.id)).length;
     $("signupsNote").textContent = plural(fresh.length, "compte", "comptes") + (usage && usage.posthog && fresh.length ? " · " + Math.round(100 * n / fresh.length) + " % ont relié un ordinateur" : "");
   }
-  // A crash fixed in a released version: [true if no event comes from a version after the fix, note]
-  function fixedNote(x) {
-    const vs = [...x.vs].sort(vcmp), fix = Object.entries(FIXED).find(([k]) => x.top.startsWith(k));
-    return fix && vcmp(vs[vs.length - 1], fix[1][0]) <= 0 ? fix[1][1] : "";
-  }
   function todo() {
     const box = $("todo"); box.textContent = ""; const list = [], day = 864e5, now = Date.now();
     const add = (lvl, title, sub, n, unit, label, fn) => list.push({ lvl, title, sub, n, unit, label, fn });
@@ -697,9 +695,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (fail.length) add("bad", plural(fail.length, "paiement en échec", "paiements en échec"), fail.map((r) => r.a.email).slice(0, 3).join(", ") + " · le store réessaie, Pro coupé à la fin", fail.length, "abonnés", "Voir", () => open(fail[0]));
     if (usage && usage.posthog) {
       for (const x of crashGroups()) {
-        if (!x.w || fixedNote(x)) continue;
-        const name = x.type.split(".").pop(), where = SCREEN[x.file] || [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || TYPE(x.type);
-        add("bad", "Plantage : " + where, [plats([...x.ps]), "versions " + [...x.vs].sort(vcmp).join(", "), x.w + " fois cette semaine", "dernière fois " + when(x.t1)].join(" · "), x.u, "appareils", "Voir", () => tab("usage"));
+        const st = fixState(x);
+        if (!x.w || settled(st)) continue;
+        const name = x.type.split(".").pop(), where = SCREEN[x.file] || [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || st.what || TYPE(x.type);
+        add("bad", (st.s === "back" ? "Revenu : " : "Plantage : ") + where, [st.note, plats([...x.ps]), "versions " + [...x.vs].sort(vcmp).join(", "), x.w + " fois cette semaine", "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), x.u, "appareils", "Voir", () => tab("usage"));
       }
       const ld = {}; for (const [ev, u, u7, c, w] of ok(usage.linkdev)) ld[ev] = { u, u7, c, w };
       if (ld.purchase_failed && ld.purchase_failed.w) add("bad", "Achats échoués cette semaine", plural(ld.purchase_failed.w, "échec", "échecs") + " en 7 jours", ld.purchase_failed.u7, "appareils", "Voir", () => tab("usage"));
@@ -1140,11 +1139,43 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const TCOL = { $exception: "#d23e00", computer_not_found: "#e9b000", computer_link_failed: "#2b88d8", computer_link_lost: "#8e8e93", purchase_failed: "#b42318" };
   const TLAB = { $exception: "Plantages et erreurs", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée", computer_link_lost: "Connexion perdue", purchase_failed: "Achat échoué", purchase_cancelled: "Achat annulé" };
   // the app's screens, by the Kotlin file the crash came from
-  const SCREEN = { WelcomeScene: "Écran d'accueil (1er lancement)", Onboarding: "Premier lancement", SlidesScreen: "Présentation", PadScreen: "Pavé tactile", ScreenView: "Vue de l'écran", Settings: "Réglages", TvScreen: "Télé", App: "App" };
-  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", BindException: "Port déjà utilisé" })[n] || n || "Erreur"; };
+  const SCREEN = { WelcomeScene: "Écran d'accueil (1er lancement)", Onboarding: "Premier lancement", SlidesScreen: "Présentation", PadScreen: "Pavé tactile", ScreenView: "Vue de l'écran", Settings: "Réglages", TvScreen: "Télé", App: "App", AndroidThrows: "Lancer (photo ou fichier)" };
+  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", BindException: "Port déjà utilisé", "RemoteServiceException$ForegroundServiceDidNotStartInTimeException": "Service démarré trop tard" })[n] || n || "Erreur"; };
   const vcmp = (a, b) => { const x = String(a).split(/[.-]/).map(Number), y = String(b).split(/[.-]/).map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
-  // known problems already fixed in code, by where they crash: [last version that has it, note]
-  const FIXED = { "WelcomeSceneKt.slide": ["2.20.0", "Corrigé en 2.21.0"] };
+  // Problems fixed in the code, and the version that carries the fix. Whoever fixes a crash adds its line here (same PR):
+  // type = exception class (short name), then any of top (where it broke, start of the function), msg (part of the message),
+  // p (platform). A problem only seen on versions older than "in" leaves the list; seen again on "in" or later, it comes
+  // back in red ("revenu malgré le correctif").
+  const FIXES = [
+    { type: "ArrayIndexOutOfBoundsException", top: "WelcomeSceneKt.slide", in: "2.21.0", why: "PR 278", what: "Écran d'accueil (1er lancement)" },
+    { type: "ArrayIndexOutOfBoundsException", p: "ios", in: "2.21.0", why: "PR 278", what: "Écran d'accueil (1er lancement)" },
+    { type: "BindException", in: "2.22.0", why: "PR 336" },
+    { type: "SecurityException", top: "platform.AndroidThrows", in: "2.26.0", why: "PR 420" },
+    { type: "RemoteServiceException$ForegroundServiceDidNotStartInTimeException", in: "2.26.0", why: "PR 420", what: "Service de connexion lancé trop tard" },
+    { type: "RuntimeException", msg: "ShareActivity", in: "2.26.0", why: "PR 420", what: "Partage vers MouseOS" },
+    // a JDK bug when the Linux panel restarts: the app goes on; from "in" it is sent as an error (handled), never fixed for good
+    { type: "UnsupportedOperationException", p: "linux", in: "2.26.0", why: "PR 422", harmless: "Bug de Java quand le panneau Linux redémarre : l'app continue" },
+  ];
+  // The newest version each platform runs today (14 days), from "latest" (older function: the 7-day "versions").
+  const newest = (p) => { const l = ok(usage && usage.latest).find((x) => x[0] === p); return (l ? arr(l[1]) : ok(usage && usage.versions).filter((x) => x[0] === p).map((x) => x[1])).filter((v) => v && v !== "null").sort(vcmp).pop() || ""; };
+  // Where a crash stands: back (fixed but seen again on a fixed version), fixed (only old versions still send it),
+  // coming (fixed in a version not out yet), gone (no fix noted, but nothing for 14 days and every platform moved on), or "".
+  function fixState(x) {
+    const name = x.type.split(".").pop(), vs = [...x.vs].filter((v) => v && v !== "null").sort(vcmp), last = vs[vs.length - 1] || "";
+    const now = [...x.ps].map(newest).filter(Boolean).sort(vcmp)[0] || ""; // the slowest platform decides
+    const f = FIXES.find((r) => r.type === name && (!r.p || x.ps.has(r.p)) && (!r.top || x.top.startsWith(r.top)) && (!r.msg || x.msg.includes(r.msg)));
+    if (f && f.harmless) return { s: now && vcmp(now, f.in) >= 0 ? "fixed" : "coming", note: f.harmless + " · compté comme simple erreur dès la " + f.in };
+    if (f) {
+      const after = vs.filter((v) => vcmp(v, f.in) >= 0);
+      if (after.length) return { s: "back", what: f.what, note: "Revenu en " + after.join(", ") + " malgré le correctif de la " + f.in };
+      if (now && vcmp(now, f.in) >= 0) return { s: "fixed", what: f.what, note: "Corrigé en " + f.in + " · ne vient plus que d'appareils pas à jour (" + vs.join(", ") + ")" };
+      return { s: "coming", what: f.what, note: "Corrigé, arrive avec la " + f.in + " · " + f.why };
+    }
+    const quiet = Date.now() - (utc(x.t1) || new Date()).getTime() > 14 * 864e5;
+    if (quiet && now && last && vcmp(now, last) > 0) return { s: "gone", note: "Plus vu depuis la " + last + " (aujourd'hui " + now + ")" };
+    return { s: "", note: "" };
+  }
+  const settled = (st) => st.s === "fixed" || st.s === "coming" || st.s === "gone";
   // what a crash with no stack (desktop) most likely means, by its type and platform
   const HINT = { "UnsupportedOperationException|linux": "Barre système absente sur ce bureau Linux", "BindException|linux": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|macos": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|windows": "Port déjà pris : MouseOS ouvert deux fois ?", "HeadlessException|linux": "Lancée sans écran (session sans affichage)" };
   const utc = (x) => x ? new Date(String(x).replace(" ", "T") + (/[zZ+]/.test(String(x).slice(19)) ? "" : "Z")) : null;
@@ -1158,7 +1189,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     for (const [i, t, m, f, ps, vs, c, u, w, t0, t1, fresh, handled] of ok(usage.crashes)) {
       const type = arr(t)[0] || "", msg = arr(m)[0] || "", fns = arr(f), top = fns.find((x) => String(x).startsWith("remote.")) || fns[0] || "";
       const short = String(top).replace(/^remote\.(ui\.)?/, "");
-      const file = short.split(".")[0].replace(/Kt$/, "");
+      // the Kotlin file: the first part of the name that starts with a capital ("platform.AndroidThrows$item…" → AndroidThrows)
+      const file = (short.split(".").find((x) => /^[A-Z]/.test(x)) || short.split(".")[0]).split("$")[0].replace(/Kt$/, "");
       const key = type + "|" + short; // one row per kind of crash from the server: devices are never added up twice
       const x = g[key] = g[key] || { type, msg, top: short, file, ps: new Set(), vs: new Set(), c: 0, u: 0, w: 0, t1: "", fresh: 0, handled: 0, issue: i };
       ps.forEach((p) => x.ps.add(p)); vs.forEach((v) => x.vs.add(v)); x.c += c; x.u += u; x.w += w; x.fresh += fresh; x.handled += handled;
@@ -1168,8 +1200,13 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
   function linkWhy(ev, r, l, never, c, med) {
     if (ev === "computer_not_found") return never >= c * 0.8 ? "Aucun ordinateur jamais relié : l'app n'est sans doute pas installée sur l'ordi" : never ? never + " fois sans ordinateur déjà relié" : "Ordinateur déjà connu mais pas trouvé sur le Wi-Fi";
-    if (ev === "computer_link_failed") return ({ no_answer: "L'ordinateur n'a pas répondu", dropped: "Coupée pendant la connexion", refused: "Refusée par l'ordinateur" })[r] || r || "Échec";
-    if (ev === "computer_link_lost") return "Coupée " + (med != null ? "après " + durS(med) + " en moyenne" : "") + (l ? " · " + (l === "wifi" ? "Wi-Fi" : l) : "");
+    // since 2.26.0 the app says why (reason:why/error): who ended it, and what the network answered
+    const [base, more = ""] = String(r || "").split(":"), [why, err] = more.split("/");
+    const WHY = { refused: "refusée sur l'ordinateur", cut: "coupée depuis l'ordinateur", lost: "plus de nouvelles", unreachable: "ordinateur injoignable", impostor: "ordinateur qui n'a pas prouvé son identité" };
+    const ERR = { timeout: "pas de réponse à temps", port_closed: "port fermé (pare-feu ?)", no_route: "pas de chemin réseau", reset: "connexion coupée net", other: "autre erreur" };
+    const detail = [WHY[why], ERR[err]].filter(Boolean).join(", ");
+    if (ev === "computer_link_failed") return (({ no_answer: "L'ordinateur n'a pas répondu", dropped: "Coupée pendant la connexion", refused: "Refusée par l'ordinateur" })[base] || base || "Échec") + (detail ? " : " + detail : "");
+    if (ev === "computer_link_lost") return "Coupée " + (med != null ? "après " + durS(med) + " en moyenne" : "") + (detail ? " : " + detail : "") + (l ? " · " + (l === "wifi" ? "Wi-Fi" : l) : "");
     if (ev === "purchase_failed") return ({ declined: "Paiement refusé", failed: "Erreur du store", network: "Pas de réseau" })[r] || r || "Échec";
     if (ev === "purchase_cancelled") return "La personne a annulé";
     return r;
@@ -1180,24 +1217,22 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const cb = $("uCrash"); cb.textContent = "";
     if (!crashes.length) { const tr = el("tr"); const td = el("td", "empty", "Aucun plantage sur 30 jours."); td.colSpan = 7; tr.append(td); cb.append(tr); }
     for (const x of crashes) {
-      const vs = [...x.vs].sort(vcmp), fix = Object.entries(FIXED).find(([k]) => x.top.startsWith(k));
-      const fixed = fix && vcmp(vs[vs.length - 1], fix[1][0]) <= 0 ? fix[1][1] : "";
+      const vs = [...x.vs].sort(vcmp), st = fixState(x), fixed = settled(st) ? st.note : "";
       const name = x.type.split(".").pop(), hint = [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || "";
-      const where = SCREEN[x.file] || x.file || hint;
+      const where = SCREEN[x.file] || hint || st.what || x.file;
       const kind = x.handled >= x.c ? "Erreur" : "Plantage";
       const tr = el("tr");
       const c1 = el("td"); c1.append(el("div", "email", kind + " · " + TYPE(x.type))); if (x.msg) c1.append(el("div", "sub mono", x.msg.trim().slice(0, 140)));
-      if (x.top) c1.append(el("div", "sub mono", x.top)); if (fixed) { c1.append(el("div")); c1.lastChild.append(el("span", "fix", "✓ " + fixed)); }
+      if (x.top) c1.append(el("div", "sub mono", x.top)); if (st.note) { c1.append(el("div")); c1.lastChild.append(el("span", st.s === "back" ? "fix back" : "fix", (st.s === "back" ? "↺ " : "✓ ") + st.note)); }
       const c2 = el("td"); c2.append(el("div", where ? null : "sub", where || "Pas de détail"), el("div", where ? "sub" : null, plats([...x.ps])));
       const lk = el("a", null, "PostHog ↗"); lk.href = PH_ISSUE + encodeURIComponent(x.issue); lk.target = "_blank"; lk.rel = "noopener"; lk.style.color = "var(--signal)"; lk.className = "sub";
       const c7 = el("td"); c7.append(el("div", null, when(x.t1)), lk);
       tr.append(c1, c2, el("td", "mono", vs.join(", ")), el("td", "num", String(x.u)), el("td", "num", String(x.c)), el("td", "num", String(x.w)), c7);
       cb.append(tr);
       const firstDay = x.fresh ? (x.fresh >= x.u ? "dès le 1er jour pour tous" : x.fresh + " dès le 1er jour") : "";
-      // a crash fixed in a released version that nobody hit this week is history, not something to look at
-      if (fixed && !x.w) continue;
-      alerts.push({ lvl: fixed ? "" : kind === "Plantage" ? "bad" : "warn", u: x.u, w: x.w, title: kind + " : " + (where || TYPE(x.type).toLowerCase()) + (where ? "" : " (" + plats([...x.ps]) + ")"),
-        sub: [where ? TYPE(x.type) : "", where ? plats([...x.ps]) : "", "versions " + vs.join(", "), firstDay, x.w ? x.w + " fois cette semaine" : "", "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), fix: fixed, href: PH_ISSUE + encodeURIComponent(x.issue) });
+      // fixed (out or coming) or long gone: under "Déjà réglés", not in the list of things to look at
+      alerts.push({ done: !!fixed, lvl: fixed ? "" : st.s === "back" || kind === "Plantage" ? "bad" : "warn", u: x.u, w: x.w, title: (st.s === "back" ? "Revenu : " : kind + " : ") + (where || TYPE(x.type).toLowerCase()) + (where ? "" : " (" + plats([...x.ps]) + ")"),
+        sub: [where ? TYPE(x.type) : "", where ? plats([...x.ps]) : "", "versions " + vs.join(", "), firstDay, x.w ? x.w + " fois cette semaine" : "", "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), fix: st.note, back: st.s === "back", href: PH_ISSUE + encodeURIComponent(x.issue) });
     }
     // connections and purchases table, and one alert per kind
     const lb = $("uLinks"); lb.textContent = ""; const byEv = {};
@@ -1220,13 +1255,21 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const box = $("uAlerts"); box.textContent = "";
     // what is happening now first: red before the rest, then this week's count, then devices over 30 days
     alerts.sort((a, b) => (b.lvl === "bad" && b.w > 0) - (a.lvl === "bad" && a.w > 0) || (b.w > 0) - (a.w > 0) || (b.lvl === "bad") - (a.lvl === "bad") || b.w - a.w || b.u - a.u);
-    if (!alerts.length) { const a = el("div", "alert ok"); a.append(el("span", "dot"), el("div", null, "Aucun problème remonté sur 30 jours."), el("span")); box.append(a); }
-    for (const x of alerts) {
+    const open = alerts.filter((x) => !x.done), done = alerts.filter((x) => x.done);
+    if (!open.length) { const a = el("div", "alert ok"); a.append(el("span", "dot"), el("div", null, done.length ? "Rien d'ouvert : tout ce qui est remonté est déjà réglé." : "Aucun problème remonté sur 30 jours."), el("span")); box.append(a); }
+    const row = (x, into) => {
       const a = el("div", "alert " + x.lvl), mid = el("div"); mid.append(el("b", null, x.title), el("div", "sub", x.sub));
-      if (x.fix) mid.append(el("span", "fix", "✓ " + x.fix));
+      if (x.fix) mid.append(el("span", x.back ? "fix back" : "fix", (x.back ? "↺ " : "✓ ") + x.fix));
       if (x.href) { const k = el("a", null, " Voir dans PostHog ↗"); k.href = x.href; k.target = "_blank"; k.rel = "noopener"; mid.append(document.createTextNode(" "), k); }
       const n = el("div", "n", String(x.u)); n.append(el("small", null, x.u > 1 ? "appareils" : "appareil"));
-      a.append(el("span", "dot"), mid, n); box.append(a);
+      a.append(el("span", "dot"), mid, n); into.append(a);
+    };
+    for (const x of open) row(x, box);
+    // already settled: folded, so the list above only holds what still needs work
+    if (done.length) {
+      const d = el("details", "done"), list = el("div", "alerts"); d.append(el("summary", null, "Déjà réglés ou en route (" + done.length + ")"), list);
+      for (const x of done) row(x, list);
+      box.append(d);
     }
     // per day
     stacked($("uTrouble"), $("uTroubleLegend"), ok(usage.trouble), Object.keys(TCOL), TCOL, TLAB);
