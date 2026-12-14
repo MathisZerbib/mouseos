@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-snGPkYREF0yHCn9Dictwam/EMFb5Rex2Z4rCeMoK2dc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vudg9xXXBv0hqiQUdtQU5Qbbx1cD/s756tfpX/4fZwU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -93,7 +93,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 .tile span{color:var(--soft);font-size:13px}
 .tile.hl b{color:var(--signal)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.bar input[type=search]{flex:1 1 240px;width:auto;min-width:0}
+.bar input[type=search]{flex:1 1 180px;width:auto;min-width:0}
 .seg{display:flex;flex-wrap:wrap;gap:3px;background:var(--chip);padding:3px;border-radius:11px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;color:var(--soft);font-weight:500}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600}
@@ -150,7 +150,41 @@ details.done{margin-top:4px}details.done summary{cursor:pointer;padding:8px 2px;
 details.done .alert{opacity:.72}
 .alert a{color:var(--signal);font-size:12.5px}
 .alert .go{align-self:center;padding:6px 12px;font-size:13px;border-radius:999px}
-.todo{margin-bottom:14px}.todo .alert{grid-template-columns:auto 1fr auto}
+/* Abonnés: KPIs (each one a button that opens the accounts behind it), a short "À faire" strip, sales, pages */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;padding:14px 16px 13px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:400;transition:border-color .15s,transform .12s}
+.kpi:active{transform:scale(.98)}
+.kpi .kl{font-size:12.5px;font-weight:600;color:var(--soft)}
+.kpi b{font:800 30px/1.15 "Mona Display",var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.kpi.hl b{color:var(--signal)}
+.kpi .ks{font-size:12px;color:var(--soft);line-height:1.3}
+.todo{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.tline{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.tline b{flex:1;min-width:0;font-weight:600}.tline .go{padding:5px 12px;font-size:13px;border-radius:999px}
+.tline .dot,.ok-line::before{width:8px;height:8px;border-radius:50%;flex:none;background:var(--soft)}
+.tline.bad .dot{background:var(--bad)}.tline.warn .dot{background:var(--warn)}
+.ok-line{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ok);padding:2px 4px}.ok-line::before{content:"";background:var(--ok)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.src{font-size:11.5px;font-weight:600;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.money{display:grid;grid-template-columns:1.7fr repeat(3,minmax(0,1fr));gap:8px}
+.mcell{display:flex;flex-direction:column;gap:1px;padding:12px 14px;border-radius:12px;background:var(--bg);min-width:0}
+.mcell b{font:800 24px/1.15 "Mona Display",var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mcell span{font-size:13px;font-weight:600}.mcell small{font-size:11.5px;color:var(--soft);line-height:1.3}
+.mcell.main b{font-size:32px;color:var(--signal)}
+.salelist{display:flex;flex-direction:column}
+.sale{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 2px;font-weight:400;text-align:left}
+.sale:first-child{border-top:0}.sale:hover{border-color:var(--line);color:var(--signal)}
+.sale .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sale .what,.sale .when{font-size:12.5px;color:var(--soft);white-space:nowrap}
+details.more{border-top:1px solid var(--line);padding-top:8px}details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--soft);padding:4px 0}
+details.more[open] summary{margin-bottom:10px}
+.seg button small{margin-left:6px;font-size:11.5px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true] small{color:var(--signal)}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.brk{flex-basis:100%;height:0}.pager:empty{display:none}.pager button{width:40px;height:36px;padding:0;font-size:18px}
+.tabs button{position:relative}.badge{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--signal);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.badge.bad{background:var(--bad)}
+@media (hover:hover){.kpi:hover{border-color:var(--signal)}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile .sub{font-size:12px;color:var(--soft);margin-top:4px}
 .ptbl{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}.ptbl td,.ptbl th{padding:8px 10px}.ptbl tbody tr{cursor:default}
 .ptbl td{border-top:1px solid var(--line);vertical-align:top}.ptbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -231,6 +265,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 @media (min-width:721px) and (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#subs .tbl th:nth-child(6),#rows td:nth-child(6){display:none}#rows .sub{white-space:nowrap}}
 /* Phones: tabs become a bottom bar, tables become cards, the account sheet slides up from the bottom. */
 @media (max-width:720px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px 13px 11px}.kpi b{font-size:25px}
+  .money{grid-template-columns:repeat(3,minmax(0,1fr))}.mcell.main{grid-column:1/-1}.mcell{padding:10px 12px}.mcell b{font-size:21px}.mcell.main b{font-size:30px}
+  .sale{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.sale .what{grid-row:2;font-size:12px}.sale .when{grid-row:1/3;grid-column:2}
+  .tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;font-size:10px;padding:0 4px}
   .wrap{padding:12px max(12px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   header{margin:-12px -12px 12px;padding:10px 12px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
   header .logo{font-size:19px}#me{display:none}
@@ -254,10 +292,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;-webkit-overflow-scrolling:touch}.seg::-webkit-scrollbar{display:none}
   .seg button{white-space:nowrap;flex:none}
   .bar>.seg{flex:1 1 100%}.bhead>.seg:last-child{flex:0 1 auto}
-  #triageBtn{margin-left:auto}
   .funnel{grid-template-columns:minmax(0,8.5em) 1fr auto;font-size:13.5px}.hb{grid-template-columns:minmax(0,7em) 1fr auto;font-size:13.5px}
   .alert{padding:12px;gap:4px 10px}.alert .go{padding:6px 10px}
-  .todo .alert{grid-template-columns:auto 1fr auto auto}
   /* tables as cards */
   .tbl{border-radius:16px}.tbl table{min-width:0}.tbl thead{display:none}
   .tbl tbody tr{display:grid;gap:6px 12px;padding:13px 14px;border-top:1px solid var(--line);align-items:start}
@@ -388,24 +424,32 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   </section>
   <section id="subs">
   <div id="warn" class="notice" hidden></div>
-  <div class="tiles" id="tiles"></div>
-  <div class="panel todo"><h2>À faire</h2><div class="alerts" id="todo"></div></div>
+  <div class="kpis" id="tiles"></div>
+  <div class="todo" id="todo"></div>
   <div class="grid2">
-    <div class="panel"><h2>Ventes, 30 jours</h2><div class="funnel" id="sales"></div><div class="note" id="salesNote"></div>
-      <div class="grid2 mini"><div><h3>Par formule</h3><div class="hb" id="salesPlans"></div></div><div><h3>Ce qui ouvre l'écran Pro</h3><div class="hb" id="salesWhy"></div></div></div></div>
-    <div class="panel"><h2>Nouveaux comptes, 30 jours</h2><div id="signups"></div><div class="legend" id="signupsLegend"></div><div class="note" id="signupsNote"></div></div>
+    <div class="panel"><div class="ph"><h2>Ventes, 30 jours</h2><span class="src">RevenueCat</span></div>
+      <div class="money" id="sales"></div>
+      <div class="salelist" id="salesList"></div>
+      <details class="more"><summary>Dans l'app : de l'écran Pro à l'achat</summary>
+        <div class="funnel" id="funnel"></div><div class="note">Appareils, 30 jours (PostHog). Compte aussi les achats de test : la vérité, ce sont les ventes au-dessus.</div>
+        <div class="grid2 mini"><div><h3>Par formule</h3><div class="hb" id="salesPlans"></div></div><div><h3>Ce qui ouvre l'écran Pro</h3><div class="hb" id="salesWhy"></div></div></div>
+      </details></div>
+    <div class="panel"><div class="ph"><h2>Nouveaux comptes, 30 jours</h2></div><div id="signups"></div><div class="legend" id="signupsLegend"></div><div class="note" id="signupsNote"></div></div>
   </div>
   <div class="bar">
-    <input id="q" type="search" placeholder="Chercher un e-mail ou un identifiant" autocomplete="off">
-    <div class="seg" role="group" aria-label="Filtrer">
+    <input id="q" type="search" placeholder="Chercher un compte" autocomplete="off">
+    <label class="check"><input id="tests" type="checkbox"> Comptes de test</label>
+    <button id="triageBtn" type="button" class="pp">Triage testeurs</button>
+    <span class="brk"></span>
+    <div class="seg" role="group" aria-label="Filtrer" id="fSeg">
       <button type="button" data-f="all" aria-pressed="true">Tous</button>
-      <button type="button" data-f="pro" aria-pressed="false">Pro</button>
+      <button type="button" data-f="paid" aria-pressed="false">Payants</button>
+      <button type="button" data-f="trial" aria-pressed="false">En essai</button>
+      <button type="button" data-f="gift" aria-pressed="false">Offerts</button>
       <button type="button" data-f="free" aria-pressed="false">Gratuits</button>
       <button type="button" data-f="ended" aria-pressed="false">Terminés</button>
-      <button type="button" data-f="suspect" aria-pressed="false" id="fSuspect">À trier</button>
+      <button type="button" data-f="suspect" aria-pressed="false">À trier</button>
     </div>
-    <label class="check"><input id="tests" type="checkbox"> Achats de test</label>
-    <button id="triageBtn" type="button" class="pp">Triage testeurs</button>
   </div>
   <div id="triagePanel" class="triage" hidden>
     <div class="head">
@@ -428,6 +472,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     <thead><tr><th>Compte</th><th>État</th><th>Formule</th><th>Date</th><th>Appareil</th><th>Inscrit</th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody>
   </table></div>
+  <nav class="pager" id="pager" aria-label="Pages"></nav>
   </section>
   <section id="beta" hidden>
   <div id="bWarn" class="notice" hidden></div>
@@ -474,7 +519,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 (() => {
   const SB = "https://jibdmooeeldffnxwuyxi.supabase.co";
   const KEY = "sb_publishable_ryTBVHebBeFpXqHqzjrsMw_SWfE9XRe"; // public key, the same one the app ships
+  const ADMIN_ID = "3a52d7fd-e8c7-4892-a053-25dfa80c42c9"; // this admin account
   const REVIEW = "66c8be0f-c559-4b29-b2ce-4021ed65ecb5"; // review@mouseos.app, used by Google and Apple
+  const PRO = "entl7e0d8aa72d"; // RevenueCat entitlement mouseos_pro
   const RC_DASH = "https://app.revenuecat.com/projects/07f52351/customers/";
   const SB_DASH = "https://supabase.com/dashboard/project/jibdmooeeldffnxwuyxi/auth/users?search=";
   const $ = (id) => document.getElementById(id);
@@ -576,6 +623,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
   const ago = (s) => { if (!s) return "jamais"; const m = (Date.now() - new Date(s)) / 60000; if (m < 60) return "il y a " + Math.max(1, Math.round(m)) + " min"; if (m < 1440) return "il y a " + Math.round(m / 60) + " h"; return "il y a " + Math.round(m / 1440) + " j"; };
+  const PLAT = { android: "Android", ios: "iPhone", iOS: "iPhone", macos: "Mac", macOS: "Mac", windows: "Windows", linux: "Linux" };
   const STORE = { play_store: "Google Play", app_store: "App Store", test_store: "Test Store", promotional: "Offert", stripe: "Stripe", rc_billing: "Web" };
   const PLAN = (pid) => ({ prod13356eaf77: "À vie", prod739223cfdf: "À vie", prod435973f33a: "Annuel", proda14d45452e: "Annuel", prod9f610f335f: "Annuel",
                            prod9c7be37932: "Mensuel", prod75fbc89935: "Mensuel", prode2b82c0f0f: "Mensuel" })[pid] || "Pro";
@@ -597,8 +645,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       else Object.assign(r, { pill: "p-ok", state: "Actif", date: "Renouvelé le " + end });
     } else if (b) {
       Object.assign(r, { kind: "pro", pill: "p-ok", state: "Actif", plan: "À vie", store: STORE[b.store] || b.store, test: b.environment === "sandbox", date: "Acheté le " + fmt(b.starts_at) });
-    } else if (ents.some((e) => e.id === "entl7e0d8aa72d")) {
-      const e = ents.find((x) => x.id === "entl7e0d8aa72d");
+    } else if (ents.some((e) => e.id === PRO)) {
+      const e = ents.find((x) => x.id === PRO);
       const life = !e.expires_at || new Date(e.expires_at).getFullYear() >= 2099;
       Object.assign(r, { kind: "gift", pill: "p-gift", state: "Offert", plan: "Pro offert", store: "Par toi", date: life ? "À vie" : "Jusqu'au " + fmt(e.expires_at) });
     } else if (subs.length) {
@@ -629,122 +677,112 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
 
   // ---- Main screen: the pulse (tiles) and what needs me now (À faire), from the accounts, RevenueCat and PostHog ----
-  // RevenueCat writes "$" for any amount; the function asks it for euros
-  const money = (m) => (m.value || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+  // Test accounts never count as customers: this admin account, the store review account (Pro offered for life),
+  // and anyone whose Pro comes from a sandbox / Test Store purchase. "Comptes de test" shows them in the list.
+  const signIn = (a) => (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p);
+  const isTest = (r) => r.a.id === ADMIN_ID || r.a.id === REVIEW || r.s.test;
+  const real = () => rows.filter((r) => !isTest(r));
+  const DAY = 864e5, IN30 = (t) => t && Date.now() - new Date(t) < 30 * DAY;
+  // Every store line of the last 30 days, sorted into: real sales, trials, Pro offered by me, test purchases.
+  function ledger() {
+    const out = { sold: [], trials: [], gifts: [], tests: [], mine: [] };
+    for (const r of rows) for (const x of [...(r.a.subscriptions || []), ...(r.a.purchases || []).map((p) => ({ ...p, once: true }))]) {
+      if (!IN30(x.starts_at)) continue;
+      const line = { r, x, plan: x.once ? "À vie" : PLAN(x.product_id), store: STORE[x.store] || x.store || "", at: x.starts_at };
+      if (x.store === "promotional") { if (!isTest(r)) out.gifts.push(line); }
+      else if (x.environment !== "production" || x.store === "test_store") out.tests.push(line);
+      else if (x.status === "trialing") { if (!isTest(r)) out.trials.push(line); }
+      else if (x.status !== "refunded") (isTest(r) ? out.mine : out.sold).push(line);
+    }
+    for (const k in out) out[k].sort((p, q) => new Date(q.at) - new Date(p.at));
+    return out;
+  }
+  const eur = (v) => (v || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: (v || 0) % 1 ? 2 : 0 });
+  // The KPIs: one number each, the line under it says what it counts; a click shows the accounts behind it.
   function tiles() {
     const t = $("tiles"); t.textContent = "";
-    const real = rows.filter((r) => !r.s.test), day = 864e5;
-    const week = rows.filter((r) => Date.now() - new Date(r.a.created_at) < 7 * day).length;
+    const R = real(), week = R.filter((r) => Date.now() - new Date(r.a.created_at) < 7 * DAY).length;
     const m = {}; for (const x of (data.metrics || [])) m[x.id] = x;
-    const u = usage && usage.posthog ? usage : null, a = u ? ok(u.active)[0] || [0, 0, 0, 0] : null, h = u ? ok(u.health)[0] : null;
+    const s30 = data.sales30 && !data.sales30.error ? data.sales30 : null, L = ledger();
+    const u = usage && usage.posthog ? usage : null, a = u ? ok(u.active)[0] || [0, 0, 0, 0] : null;
     const trend = a && a[2] ? Math.round(100 * (a[1] - a[2]) / a[2]) : null;
+    const n = (k) => R.filter((r) => r.s.kind === k).length;
     const items = [
-      ["Actifs aujourd'hui", a ? a[0] : "…", "", "appareils qui ont ouvert l'app"],
-      ["Actifs sur 7 jours", a ? a[1] : "…", "", trend == null ? "" : (trend >= 0 ? "+" : "") + trend + " % vs semaine d'avant"],
-      ["Nouveaux comptes, 7 jours", week, "", rows.length + " comptes en tout"],
-      ["Pro payants", real.filter((r) => r.s.kind === "pro").length, "hl", [real.filter((r) => r.s.kind === "trial").length + " en essai", rows.filter((r) => r.s.kind === "gift").length + " offerts"].join(" · ")],
+      ["Vendu, 30 jours", s30 ? eur(s30.revenue) : plural(L.sold.length, "vente", "ventes"), "hl", s30 ? plural(L.sold.length, "vente", "ventes") + " · " + eur(s30.proceeds) + " pour toi" : "montant : RevenueCat ne répond pas", () => $("sales").scrollIntoView({ behavior: "smooth", block: "center" })],
+      ["Abonnés payants", n("pro"), "", n("trial") ? "+ " + plural(n("trial"), "essai en cours", "essais en cours") : "aucun essai en cours", () => pick("paid")],
+      ["Revenu mensuel", m.mrr ? eur(m.mrr.value) : "–", "", "abonnements, ramenés au mois", () => pick("paid")],
+      ["Pro offerts", n("gift"), "", "par toi, 0 €", () => pick("gift")],
+      ["Comptes", R.length, "", "+ " + week + " cette semaine", () => pick("all")],
+      ["Actifs, 7 jours", a ? a[1] : "…", "", trend == null ? "appareils" : (trend >= 0 ? "+" : "") + trend + " % vs semaine d'avant", () => tab("usage")],
     ];
-    if (m.mrr) items.push(["Revenu mensuel (MRR)", money(m.mrr), "hl", m.revenue ? money(m.revenue) + " sur 28 jours" : ""]);
-    if (h && h[0]) { const free = Math.round(100 * Math.max(0, h[0] - h[1]) / h[0]); items.push(["Sans plantage, 7 jours", free + " %", free >= 99 ? "good" : free >= 95 ? "" : "bad", h[1] + " appareil" + (h[1] > 1 ? "s" : "") + " sur " + h[0] + " ont planté"]); }
-    for (const [l, v, c, sub] of items) { const d = el("div", "tile " + c); d.append(el("b", null, String(v)), el("span", null, l)); if (sub) d.append(el("div", "sub", sub)); t.append(d); }
-    todo(); sales(); signups();
+    for (const [l, v, c, sub, fn] of items) {
+      const d = el("button", "kpi " + c); d.type = "button"; d.onclick = fn;
+      d.append(el("span", "kl", l), el("b", null, String(v)), el("span", "ks", sub)); t.append(d);
+    }
+    todo(); sales(L, s30); signups(); badges();
   }
-  // Real store payments started in the last 30 days (RevenueCat, production only): the truth behind the app's own funnel.
-  function paidRecently() {
-    const since = Date.now() - 30 * 864e5;
-    return rows.flatMap((r) => [...(r.a.subscriptions || []), ...(r.a.purchases || [])])
-      .filter((x) => x.environment === "production" && x.store !== "promotional" && new Date(x.starts_at || 0) > since).length;
-  }
+  function pick(f) { filter = f; page = 0; syncSeg(); render(); $("q").scrollIntoView({ behavior: "smooth", block: "start" }); }
   const PLANS = { monthly: "Mensuel", yearly: "Annuel", annual: "Annuel", lifetime: "À vie" };
   const WHY = { bluetooth: "Souris Bluetooth", second_computer: "2e ordinateur", tv: "Télé", timer: "Minuteur", laser: "Laser", settings: "Réglages", notes: "Notes", annotations: "Annotations", screen: "Vue de l'écran" };
-  // Ventes: from the Pro screen to the payment (PostHog, devices), then by plan and what opened the Pro screen
-  function sales() {
-    const box = $("sales"), note = $("salesNote");
-    if (!usage || !usage.posthog) { box.textContent = ""; $("salesPlans").textContent = ""; $("salesWhy").textContent = ""; note.textContent = usage ? "PostHog n'est pas branché." : "Chargement…"; return; }
-    const [seen, started, bought, cancelled, failed] = ok(usage.sales)[0] || [0, 0, 0, 0, 0];
-    box.textContent = ""; const top0 = Math.max(1, seen);
-    [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Achat confirmé", bought]].forEach(([label, v], i, all) => {
-      const t = el("div", "track"), f = el("div", "fill"); f.style.width = (100 * v / top0) + "%"; t.append(f);
-      box.append(el("span", null, label), t, el("b", null, String(v)));
-      const prev = i ? all[i - 1][1] : 0;
-      if (i && prev > v) box.append(el("span"), el("div", "drop", "−" + Math.round(100 * (prev - v) / prev) + " % ici"));
+  // Ventes: RevenueCat only. Real store money, then what is NOT a sale (trials, Pro offered, test purchases), each apart.
+  function sales(L, s30) {
+    const box = $("sales"), list = $("salesList"); box.textContent = ""; list.textContent = "";
+    const cell = (cls, big, label, sub) => { const d = el("div", "mcell " + cls); d.append(el("b", null, big), el("span", null, label)); if (sub) d.append(el("small", null, sub)); box.append(d); };
+    cell("main", s30 ? eur(s30.revenue) : String(L.sold.length), s30 ? plural(L.sold.length, "vente", "ventes") : "ventes",
+      s30 ? eur(s30.proceeds) + " pour toi, après taxes et store" : "RevenueCat n'a pas donné le montant");
+    cell("", String(L.trials.length), "en essai", "payant après 7 jours");
+    cell("", String(L.gifts.length), "offerts", "par toi, hors ventes");
+    cell("", String(L.tests.length), "tests", "achats de test, hors ventes");
+    if (!L.sold.length) list.append(el("div", "sub", "Aucune vraie vente ces 30 derniers jours."));
+    for (const l of L.sold.slice(0, 6)) {
+      const b = el("button", "sale"); b.type = "button"; b.onclick = () => open(l.r);
+      b.append(el("span", "who", l.r.a.email || "(sans e-mail)"), el("span", "what", l.plan + " · " + l.store), el("span", "when", fmt(l.at)));
+      list.append(b);
+    }
+    if (L.sold.length > 6) list.append(el("div", "sub", "+ " + plural(L.sold.length - 6, "autre vente", "autres ventes")));
+    if (L.mine.length) list.append(el("div", "sub", plural(L.mine.length, "paiement réel", "paiements réels") + " de tes comptes de test, compté" + (L.mine.length > 1 ? "s" : "") + " dans le montant par RevenueCat."));
+    // the app's own path to a purchase (PostHog), folded away
+    const f = $("funnel"); f.textContent = ""; $("salesPlans").textContent = ""; $("salesWhy").textContent = "";
+    if (!usage || !usage.posthog) { f.append(el("span", "sub", usage ? "PostHog n'est pas branché." : "Chargement…")); return; }
+    const [seen, started, bought] = ok(usage.sales)[0] || [0, 0, 0]; const top0 = Math.max(1, seen);
+    [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Achat confirmé", bought]].forEach(([label, v]) => {
+      const t = el("div", "track"), fl = el("div", "fill"); fl.style.width = (100 * v / top0) + "%"; t.append(fl); f.append(el("span", null, label), t, el("b", null, String(v)));
     });
-    // by plan: confirmed out of started, the bar is the share that went through
-    const real = ok(usage.plans).filter(([pl]) => pl && pl !== "null");
-    $("salesPlans").textContent = ""; if (!real.length) $("salesPlans").append(el("span", "sub", "Aucun achat lancé."));
-    for (const [pl, s, b] of real) { const t = el("div", "track"), f = el("div", "fill"); f.style.width = (s ? 100 * b / s : 0) + "%"; t.append(f); $("salesPlans").append(el("span", null, PLANS[pl] || pl), t, el("b", null, b + " / " + s)); }
+    const pl = ok(usage.plans).filter(([x]) => x && x !== "null");
+    if (!pl.length) $("salesPlans").append(el("span", "sub", "Aucun achat lancé."));
+    for (const [x, st, b] of pl) { const t = el("div", "track"), fl = el("div", "fill"); fl.style.width = (st ? 100 * b / st : 0) + "%"; t.append(fl); $("salesPlans").append(el("span", null, PLANS[x] || x), t, el("b", null, b + " / " + st)); }
     bars($("salesWhy"), ok(usage.why).filter(([w]) => w && w !== "null").map(([w, u]) => [WHY[w] || w, u]));
-    const paid = paidRecently();
-    note.textContent = [plural(cancelled, "annulé", "annulés"), plural(failed, "échec", "échecs"), plural(paid, "vraie vente encaissée", "vraies ventes encaissées")].join(" · ");
   }
   // Nouveaux comptes: one bar a day by how they signed up, and how many of them got a computer linked
   const METH = { email: "E-mail", google: "Google", apple: "Apple" }, MCOL = { email: "#ff5a14", google: "#2b88d8", apple: "#8e8e93" };
   function signups() {
-    const since = Date.now() - 30 * 864e5, fresh = rows.filter((r) => new Date(r.a.created_at) > since);
+    const fresh = real().filter((r) => IN30(r.a.created_at));
     stacked($("signups"), $("signupsLegend"), fresh.map((r) => [String(r.a.created_at).slice(0, 10), (r.a.providers || [])[0] || "email", 1]), Object.keys(MCOL), MCOL, METH);
     const linked = new Set(ok(usage && usage.linked).map((x) => x[0])), n = fresh.filter((r) => linked.has(r.a.id)).length;
     $("signupsNote").textContent = plural(fresh.length, "compte", "comptes") + (usage && usage.posthog && fresh.length ? " · " + Math.round(100 * n / fresh.length) + " % ont relié un ordinateur" : "");
   }
+  // À faire: only what touches money or a subscriber and needs me today, one line each. Crashes, connections and
+  // permissions live in Utilisation, reviews in Avis, test accounts in Triage: their tabs carry a count instead.
   function todo() {
-    const box = $("todo"); box.textContent = ""; const list = [], day = 864e5, now = Date.now();
-    const add = (lvl, title, sub, n, unit, label, fn) => list.push({ lvl, title, sub, n, unit, label, fn });
-    const real = rows.filter((r) => !r.s.test);
-    if (data && (!data.revenuecat || data.revenuecat_error)) add("bad", "RevenueCat ne répond pas", "Les abonnements affichés peuvent être faux. Détail en haut de page.", "", "", "Réglages", () => tab("settings"));
-    if (usage && !usage.posthog) add("bad", "PostHog n'est pas branché", "Pas de statistiques ni de plantages.", "", "", "Réglages", () => tab("settings"));
-    const fail = real.filter((r) => r.s.state === "Paiement en échec");
-    if (fail.length) add("bad", plural(fail.length, "paiement en échec", "paiements en échec"), fail.map((r) => r.a.email).slice(0, 3).join(", ") + " · le store réessaie, Pro coupé à la fin", fail.length, "abonnés", "Voir", () => open(fail[0]));
-    if (usage && usage.posthog) {
-      for (const x of crashGroups()) {
-        const st = fixState(x);
-        if (!x.w || settled(st)) continue;
-        const name = x.type.split(".").pop(), where = SCREEN[x.file] || [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || st.what || TYPE(x.type);
-        add("bad", (st.s === "back" ? "Revenu : " : "Plantage : ") + where, [st.note, plats([...x.ps]), "versions " + [...x.vs].sort(vcmp).join(", "), x.w + " fois cette semaine", "dernière fois " + when(x.t1)].filter(Boolean).join(" · "), x.u, "appareils", "Voir", () => tab("usage"));
-      }
-      const ld = {}; for (const [ev, u, u7, c, w] of ok(usage.linkdev)) ld[ev] = { u, u7, c, w };
-      if (ld.purchase_failed && ld.purchase_failed.w) add("bad", "Achats échoués cette semaine", plural(ld.purchase_failed.w, "échec", "échecs") + " en 7 jours", ld.purchase_failed.u7, "appareils", "Voir", () => tab("usage"));
-      if (ld.computer_not_found && ld.computer_not_found.u7) add("warn", "Téléphones qui ne trouvent pas leur ordinateur", plural(ld.computer_not_found.w, "fois", "fois") + " en 7 jours : app pas installée sur l'ordi, ou autre Wi-Fi", ld.computer_not_found.u7, "appareils", "Voir", () => tab("usage"));
-      if (ld.computer_link_failed && ld.computer_link_failed.u7) add("warn", "Connexions qui échouent", ld.computer_link_failed.w + " fois en 7 jours", ld.computer_link_failed.u7, "appareils", "Voir", () => tab("usage"));
-      for (const [p, st, u] of ok(usage.perms)) if (st !== "granted") add("warn", "Contrôle pas autorisé sur " + (PLAT[p] || p), "Ordinateurs qui n'ont toujours pas donné la permission de bouger la souris", u, "ordinateurs", "Voir", () => tab("usage"));
-    }
-    const gifts = real.filter((r) => r.s.kind === "gift").map((r) => ({ r, e: (r.a.entitlements || []).find((x) => x.id === "entl7e0d8aa72d") })).filter(({ e }) => e && e.expires_at && e.expires_at - now < 7 * day && e.expires_at > now);
-    if (gifts.length) add("warn", plural(gifts.length, "Pro offert finit cette semaine", "Pro offerts finissent cette semaine"), gifts.map(({ r, e }) => r.a.email + " (" + fmt(e.expires_at) + ")").slice(0, 3).join(", "), gifts.length, "comptes", "Prolonger", () => open(gifts[0].r));
-    const trials = real.filter((r) => r.s.kind === "trial");
-    if (trials.length) add("", plural(trials.length, "essai en cours", "essais en cours"), trials.map((r) => r.a.email + " · " + r.s.date).slice(0, 3).join(", "), trials.length, "essais", "Voir", () => open(trials[0]));
-    const nTri = suspects().length + (inst ? inst.go.length : 0);
-    if (nTri) add("warn", plural(nTri, "élément à trier", "éléments à trier"), [suspects().length ? plural(suspects().length, "compte de test", "comptes de test") : "", inst && inst.go.length ? plural(inst.go.length, "installation sans compte", "installations sans compte") : ""].filter(Boolean).join(" · "), nTri, "à trier", "Trier", () => { if ($("triagePanel").hidden) openTriage(); $("triagePanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
-    if (reviews && reviews.play) {
-      const waiting = reviews.reviews.filter((r) => !r.reply), low = waiting.filter((r) => r.stars <= 3);
-      if (waiting.length) add(low.length ? "warn" : "", waiting.length + " avis Google Play sans réponse", low.length ? low.length + " à 3 étoiles ou moins" : "Tous à 4 ou 5 étoiles", waiting.length, "à répondre", "Répondre", () => tab("reviews"));
-    }
-    if (usage && usage.posthog) {
-      const late = behind();
-      if (late.n) add("", plural(late.n, "appareil pas à jour", "appareils pas à jour"), late.what.join(" · "), late.n, "appareils", "Voir", () => tab("usage"));
-    }
-    const today = rows.filter((r) => now - new Date(r.a.created_at) < day);
-    if (today.length) add("ok", plural(today.length, "nouveau compte aujourd'hui", "nouveaux comptes aujourd'hui"), today.map((r) => r.a.email).slice(0, 3).join(", "), today.length, "comptes", "Voir", () => open(today[0]));
-    if (!usage) add("", "Statistiques en cours de chargement…", "Plantages, connexions et permissions arrivent dans un instant.", "", "", "", null);
-    const order = { bad: 0, warn: 1, "": 2, ok: 3 };
-    list.sort((a, b) => order[a.lvl] - order[b.lvl]);
-    if (!list.some((x) => x.lvl === "bad" || x.lvl === "warn") && usage) list.unshift({ lvl: "ok", title: "Rien d'urgent", sub: "Pas de plantage cette semaine, pas de paiement en échec, rien à trier.", n: "", unit: "" });
-    for (const x of list) {
-      const a = el("div", "alert " + x.lvl), mid = el("div"); mid.append(el("b", null, x.title)); if (x.sub) mid.append(el("div", "sub", x.sub));
-      const right = el("div"); right.style.display = "flex"; right.style.gap = "12px"; right.style.alignItems = "center";
-      // "1 appareil", "2 appareils": the unit is written plural and made singular for one
-      if (x.n !== "" && x.n != null) { const n = el("div", "n", String(x.n)); n.append(el("small", null, x.n > 1 ? x.unit : x.unit.replace(/s\b/g, ""))); right.append(n); }
-      if (x.fn) right.append(btn("go", x.label, x.fn));
-      a.append(el("span", "dot"), mid, right); box.append(a);
-    }
+    const box = $("todo"); box.textContent = ""; const list = [], now = Date.now();
+    const add = (lvl, title, label, fn) => list.push({ lvl, title, label, fn });
+    const R = real();
+    if (data && (!data.revenuecat || data.revenuecat_error)) add("bad", "RevenueCat ne répond pas : abonnements peut-être faux", "Réglages", () => tab("settings"));
+    const fail = R.filter((r) => r.s.state === "Paiement en échec");
+    if (fail.length) add("bad", plural(fail.length, "paiement en échec", "paiements en échec"), "Voir", () => open(fail[0]));
+    const ld = {}; if (usage && usage.posthog) for (const [ev, u, u7, c, w] of ok(usage.linkdev)) ld[ev] = { u7, w };
+    if (ld.purchase_failed && ld.purchase_failed.w) add("bad", plural(ld.purchase_failed.u7, "achat échoué", "achats échoués") + " cette semaine", "Voir", () => tab("usage"));
+    const gifts = R.filter((r) => r.s.kind === "gift").filter((r) => { const e = (r.a.entitlements || []).find((x) => x.id === PRO); return e && e.expires_at && e.expires_at > now && e.expires_at - now < 7 * DAY; });
+    if (gifts.length) add("warn", plural(gifts.length, "Pro offert finit", "Pro offerts finissent") + " cette semaine", "Prolonger", () => open(gifts[0]));
+    if (!list.length) { if (data) box.append(el("div", "ok-line", "Rien d'urgent")); return; }
+    for (const x of list) { const a = el("div", "tline " + x.lvl); a.append(el("span", "dot"), el("b", null, x.title), btn("go", x.label, x.fn)); box.append(a); }
   }
-
-  // Devices active this week on an older version than the newest one seen on their platform (phones and computers).
-  function behind() {
-    const by = {}; for (const [p, v, u] of ok(usage.versions)) if (v && v !== "null") (by[p] = by[p] || []).push([v, u]);
-    let n = 0; const what = [];
-    for (const [p, list] of Object.entries(by)) {
-      const last = list.map((x) => x[0]).sort(vcmp).pop(), old = list.filter(([v]) => v !== last).reduce((k, [, u]) => k + u, 0);
-      if (old) { n += old; what.push((PLAT[p] || p) + " : " + old + " sur une version avant " + last); }
-    }
-    return { n, what };
+  // A count on the tabs that need a look: unanswered reviews, crashes this week
+  function badges() {
+    const set = (id, n, lvl) => { const b = $(id); let k = b.querySelector(".badge"); if (!n) { if (k) k.remove(); return; } if (!k) { k = el("i", "badge"); b.append(k); } k.textContent = n; k.className = "badge " + (lvl || ""); };
+    set("tabReviews", reviews && reviews.play ? reviews.reviews.filter((r) => !r.reply).length : 0);
+    let crash = 0; if (usage && usage.posthog) for (const x of crashGroups()) if (x.w && !settled(fixState(x))) crash++;
+    set("tabUsage", crash, "bad");
   }
 
   // ---- triage: likely Google Play tester junk accounts (real signals only, never auto-deleted) ----
@@ -808,7 +846,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       cb.type = "checkbox"; cb.checked = instPick.has(o.id);
       cb.onchange = () => { cb.checked ? instPick.add(o.id) : instPick.delete(o.id); syncTriage(); };
       const meta = el("div", "meta");
-      meta.append(el("b", null, (PLATN[o.platform] || o.platform || "Appareil") + " · installation " + o.id.slice(15, 23)));
+      meta.append(el("b", null, (PLAT[o.platform] || o.platform || "Appareil") + " · installation " + o.id.slice(15, 23)));
       meta.append(el("span", null, (o.app_version ? "version " + o.app_version + " · " : "") + "vue " + ago(o.last_seen_at) + " · jamais connectée à un compte"));
       lab.append(cb, meta); row.append(lab); box.append(row);
     }
@@ -868,22 +906,28 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     row.append(no, yes); box.append(inp, row); inp.focus();
   }
 
+  // The accounts list: filters with their counts, 20 accounts a page.
+  const PAGE = 20; let page = 0;
+  const FILTERS = { all: () => true, paid: (r) => r.s.kind === "pro", trial: (r) => r.s.kind === "trial", gift: (r) => r.s.kind === "gift",
+    free: (r) => r.s.kind === "free", ended: (r) => r.s.kind === "ended", suspect: (r) => !!suspect(r) };
+  function syncSeg() { document.querySelectorAll("#fSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === filter))); }
   function render() {
     tiles();
-    const susN = rows.length ? suspects().length : 0;
-    const fb = $("fSuspect"); if (fb) fb.textContent = susN ? "À trier (" + susN + ")" : "À trier";
-    const tN = susN + (inst ? inst.go.length : 0);
-    const tbBtn = $("triageBtn"); if (tbBtn) tbBtn.textContent = tN ? "Triage testeurs (" + tN + ")" : "Triage testeurs";
+    const susN = rows.length ? suspects().length : 0, tN = susN + (inst ? inst.go.length : 0);
+    $("triageBtn").textContent = tN ? "Triage testeurs (" + tN + ")" : "Triage testeurs";
     if (!$("triagePanel").hidden) drawTriage();
-    const q = $("q").value.trim().toLowerCase(), tests = $("tests").checked;
-    const view = rows.filter(({ a, s }) => {
-      if (!tests && s.test && s.kind !== "free") return false;
-      if (filter === "pro" && !["pro", "trial", "gift"].includes(s.kind)) return false;
-      if (filter === "free" && s.kind !== "free") return false;
-      if (filter === "ended" && s.kind !== "ended") return false;
-      if (filter === "suspect" && !suspect({ a, s })) return false;
-      return !q || (a.email || "").toLowerCase().includes(q) || a.id.includes(q);
-    }).sort((x, y) => x.s.order - y.s.order || new Date(y.a.created_at) - new Date(x.a.created_at));
+    const q = $("q").value.trim().toLowerCase(), base = $("tests").checked ? rows : real();
+    const found = base.filter(({ a }) => !q || (a.email || "").toLowerCase().includes(q) || a.id.includes(q));
+    document.querySelectorAll("#fSeg button").forEach((x) => { const k = found.filter(FILTERS[x.dataset.f]).length; x.textContent = x.dataset.label || (x.dataset.label = x.textContent); if (k) x.append(el("small", null, String(k))); });
+    const all = found.filter(FILTERS[filter] || FILTERS.all).sort((x, y) => x.s.order - y.s.order || new Date(y.a.created_at) - new Date(x.a.created_at));
+    const pages = Math.max(1, Math.ceil(all.length / PAGE)); page = Math.min(page, pages - 1);
+    const view = all.slice(page * PAGE, page * PAGE + PAGE);
+    const pg = $("pager"); pg.textContent = "";
+    if (all.length > PAGE) {
+      const prev = btn("pp", "‹", () => { page--; render(); $("q").scrollIntoView({ block: "start" }); }), next = btn("pp", "›", () => { page++; render(); $("q").scrollIntoView({ block: "start" }); });
+      prev.disabled = page === 0; next.disabled = page >= pages - 1; prev.setAttribute("aria-label", "Page précédente"); next.setAttribute("aria-label", "Page suivante");
+      pg.append(prev, el("span", null, (page * PAGE + 1) + "–" + (page * PAGE + view.length) + " sur " + all.length), next);
+    }
     const tb = $("rows"); tb.textContent = "";
     if (!view.length) { const tr = el("tr"); const td = el("td", "empty", rows.length ? "Aucun compte ne correspond." : "Aucun compte."); td.colSpan = 6; tr.append(td); tb.append(tr); return; }
     for (const r of view) {
@@ -891,11 +935,12 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       const sus = suspect(r);
       const c1 = el("td"); const name = el("div", "email", a.email || "(sans e-mail)");
       if (sus) name.append(el("span", "chip warn", "à trier"));
-      c1.append(name, el("div", "sub", (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p).join(" · ")));
+      if (isTest(r)) name.append(el("span", "chip", "test"));
+      c1.append(name, el("div", "sub", signIn(a).join(" · ")));
       const c2 = el("td"); c2.append(el("span", "pill " + s.pill, s.state));
       const c3 = el("td", s.store || s.plan !== "–" ? null : "nil"); c3.append(el("div", null, s.plan)); if (s.store) { const st = el("div", "sub", s.store); if (s.test) st.append(el("span", "chip", "test")); c3.append(st); }
       const c4 = el("td", null, s.date);
-      const c5 = el("td"); c5.append(el("div", null, a.platform ? (a.platform === "iOS" ? "iPhone" : a.platform === "android" ? "Android" : a.platform) : "–"), el("div", "sub", a.seen ? "vu " + ago(a.last_seen_at) : a.error ? "RevenueCat sans réponse" : "pas encore vu par RevenueCat"));
+      const c5 = el("td"); c5.append(el("div", null, PLAT[a.platform] || a.platform || "–"), el("div", "sub", a.seen ? "vu " + ago(a.last_seen_at) : a.error ? "RevenueCat sans réponse" : "pas encore vu par RevenueCat"));
       const c6 = el("td", "sub", fmt(a.created_at));
       tr.append(c1, c2, c3, c4, c5, c6);
       tr.onclick = () => open(r); tr.onkeydown = (e) => { if (e.key === "Enter") open(r); };
@@ -913,7 +958,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
     const kv = (l, v) => { dl.append(el("dt", null, l), el("dd", null, v || "–")); };
     kv("Inscrit le", fmt(a.created_at)); kv("Dernière connexion", ago(a.last_sign_in_at)); kv("E-mail confirmé", a.confirmed ? "Oui" : "Non");
-    kv("Connexion", (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
+    kv("Connexion", signIn(a).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
@@ -1043,8 +1088,6 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
 
   // ---- Réglages: is everything plugged in, who is protected, and the outside consoles one click away ----
-  const ADMIN_ID = "3a52d7fd-e8c7-4892-a053-25dfa80c42c9";
-  const PLATN = { android: "Android", iOS: "iPhone", ios: "iPhone", macOS: "Mac", null: "–" };
   const plural = (k, one, many) => k + " " + (k > 1 ? many : one);
   const btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
   let settingsLoaded = false;
@@ -1086,8 +1129,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("drawer").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("drawer").hidden = true; });
 
-  document.querySelectorAll("#subs .seg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll("#subs .seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); });
-  $("q").addEventListener("input", render); $("tests").addEventListener("change", render);
+  document.querySelectorAll("#fSeg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; page = 0; syncSeg(); render(); });
+  $("q").addEventListener("input", () => { page = 0; render(); }); $("tests").addEventListener("change", () => { page = 0; render(); });
   $("triageBtn").onclick = openTriage;
   $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); for (const o of inst ? inst.go : []) instPick.add(o.id); drawTriage(); };
   $("triageNone").onclick = () => { triagePick = new Set(); instPick = new Set(); drawTriage(); };
@@ -1103,7 +1146,6 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (which === "settings" && !settingsLoaded) settingsLoad();
   }
   $("tabSubs").onclick = () => tab("subs"); $("tabReviews").onclick = () => tab("reviews"); $("tabUsage").onclick = () => tab("usage"); $("tabBeta").onclick = () => tab("beta"); $("tabSettings").onclick = () => tab("settings");
-  const PLAT = { android: "Android", ios: "iPhone", macos: "Mac", windows: "Windows", linux: "Linux" };
   const COLORS = { android: "#3ddc84", ios: "#8e8e93", macos: "#ff5a14", windows: "#2b88d8", linux: "#e9b000" };
   const FEAT = { pad: "Pavé tactile", keyboard: "Clavier", media: "Médias", music: "Musique", scroll: "Défilement", laser: "Laser", launcher: "Raccourcis", settings: "Réglages", slides: "Présentation", tv: "Télé", air: "Air", screen: "Écran", clipboard: "Presse-papiers" };
   function bars(box, items) {
