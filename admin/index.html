@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vudg9xXXBv0hqiQUdtQU5Qbbx1cD/s756tfpX/4fZwU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KJkIUTrN0R9S3OmmvdavDoH6U19GUUgemrgTb1THZM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -43,6 +43,7 @@ input,textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;
 .auth .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:8px 10px;color:var(--soft);font-size:12.5px}
 .auth button.primary{padding:14px 22px;border-radius:12px;font-size:15px;margin-top:6px;box-shadow:0 10px 24px -10px var(--signal)}
 .auth button.primary:hover{filter:brightness(1.06)}
+.auth button.pk{padding:13px 22px;border-radius:12px;font-size:15px}
 .auth .ghost{border:0;background:transparent;color:var(--soft);padding:6px 0;font-weight:500;justify-content:flex-start}
 .auth .ghost:hover{color:var(--ink)}
 .auth .foot{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:12.5px}
@@ -114,6 +115,8 @@ tbody tr:first-child td{border-top:0}
 .p-warn{color:var(--warn);background:var(--warn-soft)}.p-bad{color:var(--bad);background:var(--bad-soft)}.p-free{color:var(--soft);background:var(--chip)}
 .chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:var(--chip);color:var(--soft);margin-left:6px;vertical-align:1px}
 .empty{padding:36px 16px;text-align:center;color:var(--soft)}
+.offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px;font-size:14.5px}.offer svg{color:var(--signal);flex:none}.offer span{flex:1;min-width:180px}
+@media (max-width:720px){.offer span{flex-basis:calc(100% - 44px)}.offer #pkNo{margin-left:auto}}
 .notice{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 /* detail drawer */
 #drawer{position:fixed;inset:0;display:flex;justify-content:flex-end;background:rgba(0,0,0,.35);z-index:10}
@@ -134,6 +137,7 @@ tbody tr:first-child td{border-top:0}
 .grid2.mini{margin:6px 0 0;gap:18px}.mini h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--soft)}.mini .hb{grid-template-columns:minmax(0,7.5em) 1fr auto;font-size:13px}
 .chart{width:100%;height:auto;display:block}
 .hb{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:6px 10px;align-items:center;font-size:14px}
+.hb>span,.funnel>span{overflow-wrap:anywhere}
 .hb .track{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.hb .fill{height:100%;background:var(--signal);border-radius:6px}
 .hb b{font-variant-numeric:tabular-nums;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--soft)}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
@@ -142,7 +146,7 @@ tbody tr:first-child td{border-top:0}
 .alert{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:12px;background:var(--chip)}
 .alert .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--soft)}
 .alert.bad .dot{background:var(--bad)}.alert.warn .dot{background:var(--warn)}.alert.ok .dot{background:var(--ok)}
-.alert>div{min-width:0}.alert .sub{overflow-wrap:anywhere}.alert b{font-weight:650}.alert .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;text-align:right;line-height:1.1}
+.alert>div{min-width:0;overflow-wrap:anywhere}.alert b{font-weight:650}.alert .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;text-align:right;line-height:1.1}
 .alert .n small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .alert .fix,.ptbl .fix{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:6px;padding:1px 7px}
 .alert .fix.back,.ptbl .fix.back{color:var(--bad);background:var(--bad-soft)}
@@ -243,7 +247,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .confirm-box{display:flex;flex-direction:column;gap:10px}.confirm-box .mono{white-space:pre-line}
 /* Avis: the Google Play reviews and the reply under each */
 .revs{display:flex;flex-direction:column;gap:10px}
-.rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
 .rev.low{border-color:var(--bad)}
 .rev .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .stars{color:var(--signal);letter-spacing:2px;font-size:15px}.stars span{color:var(--line)}
@@ -310,9 +314,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   #bRows td:nth-child(4){grid-column:2/3}#bRows td:nth-child(5){grid-column:3/4;text-align:right}
   .why{max-width:none}
   /* the Utilisation tables */
-  .scroll{overflow:visible;margin:0}.ptbl{min-width:0}.ptbl thead{display:none}
+  .scroll{overflow:visible;margin:0}.ptbl,.ptbl tbody{display:block;min-width:0}.ptbl thead{display:none}
   .ptbl tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line)}.ptbl tr:first-child{border-top:0}
-  .ptbl td{padding:0;border:0}.ptbl td:nth-child(-n+3){flex:1 1 100%}.ptbl td.empty{padding:16px 0}
+  .ptbl td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}.ptbl td:nth-child(-n+3){flex:1 1 100%}.ptbl td.empty{padding:16px 0}
   .ptbl td.num{font-size:12.5px;color:var(--soft)}.ptbl td.num::before{color:var(--soft)}
   .ptbl td:nth-child(4)::before{content:"Appareils "}.ptbl td:nth-child(5)::before{content:"Fois "}.ptbl td:nth-child(6)::before{content:"7 j "}
   .ptbl td.num{color:var(--ink);font-weight:600}.ptbl td:nth-child(7){margin-left:auto;font-size:12.5px;color:var(--soft)}
@@ -340,9 +344,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       <input id="em" type="email" placeholder="E-mail" autocomplete="username" required>
       <div class="pw"><input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button type="button" id="pwShow" aria-label="Afficher le mot de passe">Voir</button></div>
       <button class="primary" id="go" type="submit">Se connecter</button>
+      <button class="pk" id="pkGo" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>Avec l'empreinte</button>
       <div class="err" id="loginErr"></div>
     </form>
-    <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Accès réservé : mot de passe, puis code à 6 chiffres.</div>
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Accès réservé : empreinte, ou mot de passe puis code à 6 chiffres.</div>
   </div>
   <aside class="vis" aria-hidden="true">
     <svg class="rib" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice"><path d="M-40 520 C 120 380, 220 700, 380 560 S 560 300, 660 420" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" opacity=".55"/><path d="M-40 560 C 120 420, 220 740, 380 600 S 560 340, 660 460" fill="none" stroke="#ff4d00" stroke-width="30" stroke-linecap="round" opacity=".85"/><path d="M120 -40 C 60 160, 340 180, 300 360" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" opacity=".45"/></svg>
@@ -424,6 +429,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   </section>
   <section id="subs">
   <div id="warn" class="notice" hidden></div>
+  <div id="pkOffer" class="offer" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><span>La prochaine fois, connecte-toi avec ton empreinte.</span><button type="button" class="link" id="pkNo">Plus tard</button><button type="button" class="primary" id="pkYes">Activer</button></div>
   <div class="kpis" id="tiles"></div>
   <div class="todo" id="todo"></div>
   <div class="grid2">
@@ -508,6 +514,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   <section id="settings" hidden>
   <div class="panel" style="margin-bottom:12px"><h2>Services</h2><div class="state" id="sState"></div>
     <div class="note">Tout ce dont l'admin a besoin pour marcher. <button type="button" class="link" id="sCheck">Revérifier</button></div></div>
+  <div class="panel" style="margin-bottom:12px"><h2>Empreinte</h2><div class="state" id="pkList"></div>
+    <div class="note"><span id="pkNote"></span> <button type="button" class="link" id="pkAdd">Ajouter cet appareil</button></div></div>
   <div class="panel"><h2>Raccourcis</h2><div class="links" id="sLinks"></div></div>
   </section>
 </main>
@@ -532,23 +540,17 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const store = { get() { try { return JSON.parse(sessionStorage.getItem("mo-admin") || "null"); } catch (_) { return null; } },
                   set(v) { try { v ? sessionStorage.setItem("mo-admin", JSON.stringify(v)) : sessionStorage.removeItem("mo-admin"); } catch (_) {} } };
 
-  async function auth(path, body) {
-    const r = await fetch(SB + "/auth/v1/" + path, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  // One door to Supabase Auth: the session (when there is one) goes along, errors keep their status and code.
+  async function authReq(method, path, access, body) {
+    const r = await fetch(SB + "/auth/v1/" + path, { method, headers: { apikey: KEY, ...(access ? { Authorization: "Bearer " + access } : {}), "Content-Type": "application/json" }, body: method === "GET" ? undefined : JSON.stringify(body || {}) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.msg || j.error_description || j.message || "Connexion refusée"), { status: r.status, code: j.error_code || j.code });
-    return { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: j.user && j.user.email };
-  }
-  async function authGet(path, access) {
-    const r = await fetch(SB + "/auth/v1/" + path, { headers: { apikey: KEY, Authorization: "Bearer " + access } });
-    if (!r.ok) throw new Error("Connexion refusée");
-    return r.json();
-  }
-  async function authPost(path, access, body) {
-    const r = await fetch(SB + "/auth/v1/" + path, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + access, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.msg || j.message || "Refusé"), { status: r.status, code: j.error_code || j.code });
     return j;
   }
+  const authPost = (path, access, body) => authReq("POST", path, access, body);
+  const authGet = (path, access) => authReq("GET", path, access);
+  const toSession = (j, email) => ({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: email || (j.user && j.user.email) });
+  const auth = async (path, body) => toSession(await authPost(path, null, body));
 
   // Second step: the 6-digit code of an authenticator app (Supabase MFA). The first time, the app is set up here.
   let pending = null, factor = null;
@@ -572,8 +574,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     try {
       const c = await authPost("factors/" + factor.id + "/challenge", pending.access);
       const j = await authPost("factors/" + factor.id + "/verify", pending.access, { challenge_id: c.id, code: $("code").value.trim() });
-      session = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: pending.email };
-      pending = null; store.set(session); $("mfa").hidden = true; start();
+      session = toSession(j, pending.email);
+      pending = null; store.set(session); $("mfa").hidden = true; start(); offerPasskey();
     } catch (err) { $("mfaErr").textContent = err.status === 422 || err.status === 400 ? "Code incorrect ou expiré." : err.status === 429 ? "Trop d'essais. Attends un peu." : err.message; $("code").value = ""; drawOtp(); $("code").focus(); }
     finally { $("mfaGo").disabled = false; }
   });
@@ -589,6 +591,69 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   });
   $("code").addEventListener("focus", drawOtp); $("code").addEventListener("blur", drawOtp);
   $("pwShow").onclick = () => { const t = $("pw").type === "password"; $("pw").type = t ? "text" : "password"; $("pwShow").textContent = t ? "Cacher" : "Voir"; $("pw").focus(); };
+
+  // Fingerprint sign-in (passkeys, Supabase Auth): Touch ID on the Mac, fingerprint on Android.
+  // A passkey is added from a session that already passed password + code (Supabase demands aal2 for it),
+  // and this page always asks the device to check the finger (userVerification "required").
+  const PK_SEEN = "mo-passkey"; // this device has one ("1") or said "Plus tard" ("no"); nothing secret
+  const canPasskey = !!(window.PublicKeyCredential && navigator.credentials);
+  const b64 = { from: (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
+                to: (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") };
+  const ids = (l) => (l || []).map((c) => ({ ...c, id: b64.from(c.id) }));
+  const credJson = (c) => ({ id: c.id, rawId: b64.to(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment, clientExtensionResults: c.getClientExtensionResults(),
+    response: Object.fromEntries(["clientDataJSON", "attestationObject", "authenticatorData", "signature", "userHandle"].filter((k) => c.response[k]).map((k) => [k, b64.to(c.response[k])])
+      .concat(c.response.getTransports ? [["transports", c.response.getTransports()]] : [])) });
+  const seen = { get: () => { try { return localStorage.getItem(PK_SEEN); } catch (_) { return null; } }, set: (v) => { try { localStorage.setItem(PK_SEEN, v); } catch (_) {} } };
+  const pkErr = (e) => e.name === "NotAllowedError" ? "Empreinte annulée, ou pas encore ajoutée sur cet appareil." : e.code === "passkey_disabled" ? "Les empreintes ne sont pas activées dans Supabase." : e.message;
+
+  async function passkeyIn() {
+    $("pkGo").disabled = true; $("loginErr").textContent = "";
+    try {
+      const o = await authPost("passkeys/authentication/options");
+      const c = await navigator.credentials.get({ publicKey: { ...o.options, challenge: b64.from(o.options.challenge), allowCredentials: ids(o.options.allowCredentials), userVerification: "required" } });
+      session = toSession(await authPost("passkeys/authentication/verify", null, { challenge_id: o.challenge_id, credential: credJson(c) }));
+      seen.set("1"); store.set(session); start();
+    } catch (e) { $("loginErr").textContent = pkErr(e); }
+    finally { $("pkGo").disabled = false; }
+  }
+  async function passkeyAdd() {
+    const o = await authPost("passkeys/registration/options", await token());
+    const p = o.options;
+    const c = await navigator.credentials.create({ publicKey: { ...p, challenge: b64.from(p.challenge), user: { ...p.user, id: b64.from(p.user.id) }, excludeCredentials: ids(p.excludeCredentials),
+      authenticatorSelection: { ...p.authenticatorSelection, residentKey: "required", userVerification: "required" } } });
+    await authPost("passkeys/registration/verify", await token(), { challenge_id: o.challenge_id, credential: credJson(c) });
+    seen.set("1");
+  }
+  // Adds one, and says why when it can't: already on this device, or a session opened with a fingerprint (Supabase wants the code).
+  async function addHere() {
+    try { await passkeyAdd(); toast("Empreinte ajoutée sur cet appareil."); return true; }
+    catch (e) {
+      if (e.name === "InvalidStateError") { seen.set("1"); toast("Déjà ajoutée sur cet appareil."); return true; }
+      toast(e.code === "insufficient_aal" ? "Pour ajouter ou retirer une empreinte, connecte-toi avec le code." : pkErr(e)); return false;
+    }
+  }
+  function offerPasskey() { $("pkOffer").hidden = !canPasskey || !!seen.get(); }
+  $("pkYes").onclick = async () => { if (await addHere()) $("pkOffer").hidden = true; };
+  $("pkNo").onclick = () => { seen.set("no"); $("pkOffer").hidden = true; };
+  $("pkGo").onclick = passkeyIn;
+  // On a device that has one, the fingerprint is the main button.
+  function loginButtons() { const fp = canPasskey && seen.get() === "1"; $("pkGo").hidden = !canPasskey; (fp ? $("em").before($("pkGo")) : $("go").after($("pkGo"))); $("pkGo").classList.toggle("primary", fp); $("go").classList.toggle("primary", !fp); $("go").classList.toggle("pk", fp); }
+
+  async function drawPasskeys() {
+    const box = $("pkList"); box.textContent = ""; $("pkAdd").hidden = !canPasskey;
+    let list = [];
+    try { list = await authGet("passkeys", await token()); } catch (e) { $("pkNote").textContent = e.code === "passkey_disabled" ? "À activer dans Supabase : Authentication → Passkeys." : "Liste indisponible."; return; }
+    $("pkNote").textContent = list.length ? "" : "Aucune pour l'instant.";
+    for (const k of list) {
+      const d = el("div"), right = el("span"), rm = el("button", "link", "Retirer");
+      right.append((k.last_used_at ? "utilisée " + ago(k.last_used_at) : "ajoutée le " + fmt(k.created_at)) + " ", rm);
+      rm.onclick = async () => { rm.disabled = true;
+        try { await authReq("DELETE", "passkeys/" + k.id, await token()); toast("Empreinte retirée."); drawPasskeys(); }
+        catch (e) { rm.disabled = false; toast(e.code === "insufficient_aal" ? "Pour ajouter ou retirer une empreinte, connecte-toi avec le code." : e.message); } };
+      d.append(el("i"), el("span", null, k.friendly_name || "Empreinte"), right); box.append(d);
+    }
+  }
+  $("pkAdd").onclick = async () => { if (await addHere()) drawPasskeys(); };
 
   async function token() {
     if (session && session.exp - Date.now() < 60000) {
@@ -608,7 +673,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
 
   function toast(t) { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 2600); }
-  function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; }
+  function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; loginButtons(); }
 
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("go").disabled = true; $("loginErr").textContent = "";
@@ -1119,7 +1184,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     for (const [k, n, v] of rows) { const d = el("div"), i = el("i"); if (k) i.className = k; d.append(i, el("span", null, n), el("span", null, v)); st.append(d); }
   }
   async function settingsLoad() {
-    settingsLoaded = true; drawState();
+    settingsLoaded = true; drawPasskeys(); drawState();
     const lk = $("sLinks"); if (!lk.childNodes.length) for (const [n, d, h] of LINKS) { const a = el("a", "lnk"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, n + " ↗"), el("span", null, d)); lk.append(a); }
     const c = $("sCheck"); c.disabled = true;
     inst = null; reviews = null; await Promise.all([ensureUsage(), ensureReviews(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
@@ -1516,7 +1581,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 
   function start() { $("login").hidden = true; $("app").hidden = false; $("me").textContent = session.email || ""; load(); }
   session = store.get();
-  if (session) start(); else $("login").hidden = false;
+  if (session) start(); else signOut();
 })();
 </script>
 </body>
