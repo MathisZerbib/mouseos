@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XUhwUJlOTLZA4FY/SoQ0/UE+AumIcnqakKl6NPnyumA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U+kShn3SVLQLuej1Eh9C3lHwNTTvmz/8Qms3WpYcV5w='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -180,7 +180,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
 .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:shimmer 1.6s ease-in-out infinite}
 @media (prefers-color-scheme:dark){.sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}}
 @keyframes shimmer{to{transform:translateX(100%)}}
-.sk.big{height:28px;margin:7px 0 8px;border-radius:8px}.sk.sm{height:.6em;opacity:.7}.sk.hd{height:.85em;margin-bottom:.5em}
+div.skc>*{display:flex;flex-direction:column;align-self:stretch}.skc .sk{font-size:inherit;height:.62em;margin:calc((1lh - .62em) / 2) 0}.skc b .sk{height:.74em;margin:calc((1lh - .74em) / 2) 0;border-radius:8px}.sk.sm{height:.6em;opacity:.7}.sk.hd{height:.85em;margin-bottom:.5em}
 .hb .sk.bar{height:10px;margin:0}.funnel .sk.bar{height:22px;margin:0;border-radius:7px}.hb .sk,.funnel .sk{margin:.35em 0}
 .skc{pointer-events:none;min-height:112px}.tile.skc{min-height:0}
 .skchart{display:flex;align-items:flex-end;gap:3px;height:clamp(110px,30vw,178px);padding:4px 0 18px 22px}.skchart .sk{flex:1;margin:0;border-radius:3px 3px 0 0}
@@ -1434,7 +1434,12 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const sk = (w, cls) => { const s = el("span", "sk" + (cls ? " " + cls : "")); s.style.width = w; s.setAttribute("aria-hidden", "true"); return s; };
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i));
   const SKEL = {
-    tiles: (box, n, cls = "kpi") => box.replaceChildren(el("span", "sr", "Chargement…"), ...many(n, (i) => { const d = el("div", cls + " skc"); d.append(sk(wd(i, 0.8)), sk(wd(i + 5, 0.55), "big"), sk(wd(i + 3))); return d; })),
+    tiles: (box, n, cls = "kpi") => box.replaceChildren(el("span", "sr", "Chargement…"), ...many(n, (i) => {
+      const d = el("div", cls + " skc"), line = (tag, k, ...w) => { const x = el(tag, k); x.append(...w.map((v) => sk(v))); return x; };
+      const value = line("b", null, Math.round(30 + 14 * (i % 3) / 2) + "%");
+      d.append(...(cls === "kpi" ? [line("span", "kl", wd(i, 0.85)), value, line("span", "ks", wd(i + 3, 0.95), wd(i + 6, 0.55))] : [value, line("span", null, wd(i, 0.8))]));
+      return d;
+    })),
     bars: (box, n) => box.replaceChildren(...many(n, (i) => { const r = el("div", "row"); r.append(sk(wd(i)), sk(Math.max(12, 92 - i * 16) + "%", "bar"), sk("2.2em")); return r; })),
     chart: (box) => { const c = el("div", "skchart"); c.setAttribute("aria-hidden", "true"); c.append(...many(30, (i) => { const b = el("span", "sk"); b.style.height = Math.round(28 + 30 * (0.5 + 0.5 * Math.sin(i / 3.1)) + 36 * i / 30) + "%"; return b; })); box.replaceChildren(c); },
     rows: (tbody, cols, n, lead = 0) => tbody.replaceChildren(...many(n, (i) => {
