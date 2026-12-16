@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RZQyo3EYJNEWDxLJ9TU69tG6gM5znDZ0rcxoM7IjEbg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XUhwUJlOTLZA4FY/SoQ0/UE+AumIcnqakKl6NPnyumA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -176,6 +176,23 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
 .tip .tl.sum{border-top:1px solid var(--line);padding-top:5px;margin-top:2px}
 @media (prefers-color-scheme:dark){.tip{box-shadow:0 12px 32px rgba(0,0,0,.55)}}
 .kpi.good b{color:var(--ok)}.kpi.bad b{color:var(--bad)}
+.sk{display:block;height:.72em;margin:.32em 0;max-width:100%;border-radius:6px;background:var(--chip);position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:shimmer 1.6s ease-in-out infinite}
+@media (prefers-color-scheme:dark){.sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.sk.big{height:28px;margin:7px 0 8px;border-radius:8px}.sk.sm{height:.6em;opacity:.7}.sk.hd{height:.85em;margin-bottom:.5em}
+.hb .sk.bar{height:10px;margin:0}.funnel .sk.bar{height:22px;margin:0;border-radius:7px}.hb .sk,.funnel .sk{margin:.35em 0}
+.skc{pointer-events:none;min-height:112px}.tile.skc{min-height:0}
+.skchart{display:flex;align-items:flex-end;gap:3px;height:clamp(110px,30vw,178px);padding:4px 0 18px 22px}.skchart .sk{flex:1;margin:0;border-radius:3px 3px 0 0}
+.skcard{display:flex;flex-direction:column;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.skrow td{vertical-align:middle}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.sk::after{animation:none;opacity:0}}
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.uhead>.sub{font-size:13px;color:var(--soft)}
+.kpi .ks .trend{display:inline;font:inherit;font-weight:700;margin:0;letter-spacing:0;font-variant-numeric:tabular-nums}.kpi .trend.up{color:var(--ok)}.kpi .trend.down{color:var(--bad)}
+.chart .prev{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:4 3;opacity:.55;pointer-events:none;transition:opacity .15s}.chart.hov .prev{opacity:.8}
+.legend .lgprev{display:inline-flex;align-items:center;padding:3px 8px;font-size:12.5px}.legend .lgprev i{width:14px;height:0;border-radius:0;background:none;border-top:2px dashed currentColor;opacity:.7}
+.tip .tl i.dash{width:10px;height:0;border-radius:0;border-top:2px dashed var(--soft)}.tip .tl.was span,.tip .tl.was strong{color:var(--soft)}
+#usage .kpis,#usage .panel{transition:opacity .2s}#usage.busy .kpis,#usage.busy .panel{opacity:.45}
 .panel.flash{animation:flash 1.4s ease-out}@keyframes flash{0%,35%{border-color:var(--signal);box-shadow:0 0 0 4px var(--signal-soft)}}
 .ptbl tbody tr{transition:background .12s}.alerts .alert{transition:box-shadow .15s}
 @media (hover:hover){.ptbl tbody tr:hover{background:var(--chip)}.alerts .alert:hover{box-shadow:inset 0 0 0 1px var(--line)}}
@@ -449,22 +466,24 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   </div>
   <section id="usage" hidden>
     <div id="uWarn" class="notice" hidden></div>
+    <div class="uhead"><span class="sub">Comparé aux <span class="per"></span> d'avant</span>
+      <div class="seg" role="group" aria-label="Période" id="uPer"><button type="button" data-d="7" aria-pressed="false">7 jours</button><button type="button" data-d="30" aria-pressed="true">30 jours</button><button type="button" data-d="90" aria-pressed="false">90 jours</button></div></div>
     <div class="kpis" id="uTiles"></div>
     <div class="panel" style="margin-bottom:12px"><h2>À regarder en premier</h2><div class="alerts" id="uAlerts"></div>
-      <div class="note">Classés par nombre d'appareils touchés, 30 jours. Un « plantage » ferme l'app ; une « erreur » est rattrapée par l'app.</div></div>
+      <div class="note">Classés par nombre d'appareils touchés, <span class="per"></span>. Un « plantage » ferme l'app ; une « erreur » est rattrapée par l'app.</div></div>
     <div class="grid2">
       <div class="panel"><h2>Problèmes par jour</h2><div id="uTrouble"></div><div class="legend" id="uTroubleLegend"></div></div>
-      <div class="panel"><h2>Premier lancement sur téléphone</h2><div class="funnel" id="uFunnel"></div><div class="note">Appareils arrivés à chaque étape, 30 jours.</div></div>
+      <div class="panel"><h2>Premier lancement sur téléphone</h2><div class="funnel" id="uFunnel"></div><div class="note">Appareils arrivés à chaque étape, <span class="per"></span>.</div></div>
     </div>
     <div class="panel" style="margin-bottom:12px"><h2>Plantages et erreurs</h2><div class="scroll"><table class="ptbl"><thead><tr><th>Problème</th><th>Où</th><th>Versions</th><th class="num">Appareils</th><th class="num">Fois</th><th class="num">7 j</th><th>Dernière fois</th></tr></thead><tbody id="uCrash"></tbody></table></div></div>
     <div class="panel" style="margin-bottom:12px"><h2>Connexions et achats</h2><div class="scroll"><table class="ptbl"><thead><tr><th>Problème</th><th>Détail</th><th>Où</th><th class="num">Appareils</th><th class="num">Fois</th><th class="num">7 j</th><th>Dernière fois</th></tr></thead><tbody id="uLinks"></tbody></table></div></div>
     <div class="grid2">
       <div class="panel"><h2>Appareils actifs par jour</h2><div id="uDaily"></div><div class="legend" id="uLegend"></div></div>
-      <div class="panel"><h2>Fonctions utilisées</h2><div class="hb" id="uFeat"></div><div class="note">Appareils qui ont utilisé chaque fonction, 30 jours.</div></div>
+      <div class="panel"><h2>Fonctions utilisées</h2><div class="hb" id="uFeat"></div><div class="note">Appareils qui ont utilisé chaque fonction, <span class="per"></span>.</div></div>
     </div>
     <div class="grid2">
       <div class="panel"><h2>Versions en service</h2><div class="hb" id="uVer"></div><div class="note">Appareils actifs, 7 jours.</div></div>
-      <div class="panel"><h2>Pays</h2><div class="hb" id="uCountry"></div><div class="note">30 jours.</div></div>
+      <div class="panel"><h2>Pays</h2><div class="hb" id="uCountry"></div><div class="note">Appareils actifs, <span class="per"></span>.</div></div>
     </div>
     <p class="sub">Statistiques de PostHog (un identifiant au hasard par installation, appareils de test exclus). Ici, des totaux ; la fiche d'un compte montre ses propres appareils. <a href="https://eu.posthog.com/project/353979" target="_blank" rel="noopener" style="color:var(--signal)">Ouvrir PostHog ↗</a></p>
   </section>
@@ -523,7 +542,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   </div>
   <div class="tbl"><table>
     <thead><tr id="heads"></tr></thead>
-    <tbody id="rows"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+    <tbody id="rows"></tbody>
   </table></div>
   <nav class="pager" id="pager" aria-label="Pages"></nav>
   </section>
@@ -549,7 +568,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   </div>
   <div class="tbl"><table>
     <thead><tr><th class="ck"><input type="checkbox" id="bAll" aria-label="Tout cocher"></th><th>Inscrit</th><th>Tri</th><th>D'où</th><th>Date</th></tr></thead>
-    <tbody id="bRows"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody>
+    <tbody id="bRows"></tbody>
   </table></div>
   </section>
   <section id="reviews" hidden>
@@ -720,6 +739,14 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (!r.ok) throw new Error(({ never_opened_app: "RevenueCat ne connaît pas ce compte.", unknown_account: "Ce compte n'existe plus.", confirmation_mismatch: "La confirmation ne correspond pas.", cannot_delete_admin: "Impossible de supprimer un compte admin.", cannot_delete_review: "C'est le compte de test de Google et Apple : il reste.", revenuecat_key_missing: "Clé RevenueCat absente : rien n'a été supprimé.", no_accounts: "Aucun compte sélectionné.", beta_key_refused: "Le Worker bêta refuse la clé : BACKOFFICE_KEY (Worker) et BETA_BACKOFFICE_KEY (Supabase) doivent être identiques.", too_many: "Trop de comptes à la fois (200 max).", reply_length: "La réponse doit faire entre 1 et 350 caractères.", play_key_missing: "Clé Google Play absente : rien n'a été publié.", unknown_review: "Avis introuvable.", bad_version: "Une version comme 2.27.0, ou 0." })[j.code] || j.message || "Erreur " + r.status);
     return j;
   }
+  // A read asked once and kept until Actualiser: asking again, even before the answer lands, shares the same request.
+  const asked = new Map();
+  function ask(action, extra = {}) {
+    const k = action + JSON.stringify(extra);
+    if (!asked.has(k)) asked.set(k, api(action, extra).catch((e) => { asked.delete(k); throw e; }));
+    return asked.get(k);
+  }
+  const forget = (...actions) => { for (const k of asked.keys()) if (actions.includes(k.slice(0, k.indexOf("{")))) asked.delete(k); };
 
   function toast(t) { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 2600); }
   function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; loginButtons(); }
@@ -732,7 +759,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   });
   $("out").onclick = async () => { try { await fetch(SB + "/auth/v1/logout?scope=local", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access } }); } catch (_) {} signOut(); };
   // Actualiser: everything again (accounts, PostHog, RevenueCat-only installs), redrawn where it is shown
-  $("reload").onclick = () => { usage = null; usageDrawn = false; inst = null; betaData = null; reviews = null; load(); if (!$("reviews").hidden) loadReviews(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
+  $("reload").onclick = () => { asked.clear(); pulse = usage = inst = betaData = reviews = null; usageDrawn = false; load(); if (!$("reviews").hidden) loadReviews(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
 
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
@@ -786,6 +813,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 
   async function load() {
     $("reload").disabled = true; $("reload").classList.add("busy");
+    if (!data) { SKEL.tiles($("tiles"), 6); SKEL.lines($("sales"), 1); SKEL.lines($("salesList"), 3); SKEL.chart($("signups")); SKEL.rows($("rows"), 7, 8); }
     try {
       data = await api("overview");
       rows = data.accounts.map((a) => ({ a, s: status(a) }));
@@ -796,9 +824,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
         : "RevenueCat a refusé : " + rcErr + "." + hint;
       render();
       // the main screen's pulse and to-do also read PostHog and the RevenueCat-only installs: fetched behind
-      if (!usage) ensureUsage().then(() => { render(); if (settingsLoaded) drawState(); });
+      if (!pulse) ensurePulse().then(() => { render(); if (settingsLoaded) drawState(); });
       if (!reviews) ensureReviews().then(() => { render(); if (settingsLoaded) drawState(); });
-      if (!inst && !instLoading) loadInstalls();
+      if (!inst) loadInstalls();
     } catch (e) { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); }
     finally { $("reload").disabled = false; $("reload").classList.remove("busy"); }
   }
@@ -831,7 +859,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const R = real(), week = R.filter((r) => Date.now() - new Date(r.a.created_at) < 7 * DAY).length;
     const m = {}; for (const x of (data.metrics || [])) m[x.id] = x;
     const s30 = data.sales30 && !data.sales30.error ? data.sales30 : null, L = ledger();
-    const u = usage && usage.posthog ? usage : null, a = u ? ok(u.active)[0] || [0, 0, 0, 0] : null;
+    const u = pulse && pulse.posthog ? pulse : null, a = u ? ok(u.active)[0] || [0, 0, 0, 0] : null;
     const trend = a && a[2] ? Math.round(100 * (a[1] - a[2]) / a[2]) : null;
     const n = (k) => R.filter((r) => r.s.kind === k).length;
     const items = [
@@ -850,7 +878,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     box.textContent = "";
     for (const [l, v, c, sub, fn] of items) {
       const d = el("button", "kpi " + c); d.type = "button"; d.onclick = fn;
-      d.append(el("span", "kl", l), el("b", null, String(v)), el("span", "ks", sub || "")); box.append(d);
+      const ks = el("span", "ks"); ks.append(sub || "");
+      d.append(el("span", "kl", l), el("b", null, String(v)), ks); box.append(d);
     }
   }
   // brings a panel to the middle of the screen and makes it glow once, so the eye finds it
@@ -880,21 +909,21 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (L.mine.length) list.append(el("div", "sub", plural(L.mine.length, "paiement réel", "paiements réels") + " de tes comptes de test, compté" + (L.mine.length > 1 ? "s" : "") + " dans le montant par RevenueCat."));
     // the app's own path to a purchase (PostHog), folded away
     const f = $("funnel"); f.textContent = ""; $("salesPlans").textContent = ""; $("salesWhy").textContent = "";
-    if (!usage || !usage.posthog) { f.append(el("span", "sub", usage ? "PostHog n'est pas branché." : "Chargement…")); return; }
-    const [seen, started, bought] = ok(usage.sales)[0] || [0, 0, 0];
+    if (!pulse || !pulse.posthog) { if (pulse) f.append(el("span", "sub", "PostHog n'est pas branché.")); else SKEL.bars(f, 3); return; }
+    const [seen, started, bought] = ok(pulse.sales)[0] || [0, 0, 0];
     funnel(f, [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Achat confirmé", bought]]);
-    const pl = ok(usage.plans).filter(([x]) => x && x !== "null");
+    const pl = ok(pulse.plans).filter(([x]) => x && x !== "null");
     if (!pl.length) $("salesPlans").append(el("span", "sub", "Aucun achat lancé."));
     for (const [x, st, b] of pl) { const t = el("div", "track"), fl = el("div", "fill"); fl.style.width = (st ? 100 * b / st : 0) + "%"; t.append(fl); $("salesPlans").append(el("span", null, PLANS[x] || x), t, el("b", null, b + " / " + st)); }
-    bars($("salesWhy"), ok(usage.why).filter(([w]) => w && w !== "null").map(([w, u]) => [WHY[w] || w, u]));
+    bars($("salesWhy"), ok(pulse.why).filter(([w]) => w && w !== "null").map(([w, u]) => [WHY[w] || w, u]));
   }
   // Nouveaux comptes: one bar a day by how they signed up, and how many of them got a computer linked
   const METH = { email: "E-mail", google: "Google", apple: "Apple" }, MCOL = { email: "#ff5a14", google: "#2b88d8", apple: "#8e8e93" };
   function signups() {
     const fresh = real().filter((r) => IN30(r.a.created_at));
     stacked($("signups"), $("signupsLegend"), fresh.map((r) => [String(r.a.created_at).slice(0, 10), (r.a.providers || [])[0] || "email", 1]), Object.keys(MCOL), MCOL, METH);
-    const linked = new Set(ok(usage && usage.linked).map((x) => x[0])), n = fresh.filter((r) => linked.has(r.a.id)).length;
-    $("signupsNote").textContent = plural(fresh.length, "compte", "comptes") + (usage && usage.posthog && fresh.length ? " · " + Math.round(100 * n / fresh.length) + " % ont relié un ordinateur" : "");
+    const linked = new Set(ok(pulse && pulse.linked).map((x) => x[0])), n = fresh.filter((r) => linked.has(r.a.id)).length;
+    $("signupsNote").textContent = plural(fresh.length, "compte", "comptes") + (pulse && pulse.posthog && fresh.length ? " · " + Math.round(100 * n / fresh.length) + " % ont relié un ordinateur" : "");
   }
   // À faire: only what touches money or a subscriber and needs me today, one line each. Crashes, connections and
   // permissions live in Utilisation, reviews in Avis, test accounts in Triage: their tabs carry a count instead.
@@ -905,7 +934,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (data && (!data.revenuecat || data.revenuecat_error)) add("bad", "RevenueCat ne répond pas : abonnements peut-être faux", "Réglages", () => tab("settings"));
     const fail = R.filter((r) => r.s.state === "Paiement en échec");
     if (fail.length) add("bad", plural(fail.length, "paiement en échec", "paiements en échec"), "Voir", () => open(fail[0]));
-    const ld = {}; if (usage && usage.posthog) for (const [ev, u, u7, c, w] of ok(usage.linkdev)) ld[ev] = { u7, w };
+    const ld = {}; if (pulse && pulse.posthog) for (const [ev, u, u7, c, w] of ok(pulse.linkdev)) ld[ev] = { u7, w };
     if (ld.purchase_failed && ld.purchase_failed.w) add("bad", plural(ld.purchase_failed.u7, "achat échoué", "achats échoués") + " cette semaine", "Voir", () => tab("usage"));
     const gifts = R.filter((r) => r.s.kind === "gift").filter((r) => { const e = (r.a.entitlements || []).find((x) => x.id === PRO); return e && e.expires_at && e.expires_at > now && e.expires_at - now < 7 * DAY; });
     if (gifts.length) add("warn", plural(gifts.length, "Pro offert finit", "Pro offerts finissent") + " cette semaine", "Prolonger", () => open(gifts[0]));
@@ -916,19 +945,19 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   function badges() {
     const set = (id, n, lvl) => { const b = $(id); let k = b.querySelector(".badge"); if (!n) { if (k) k.remove(); return; } if (!k) { k = el("i", "badge"); b.append(k); } k.textContent = n; k.className = "badge " + (lvl || ""); };
     set("tabReviews", reviews && reviews.play ? reviews.reviews.filter((r) => !r.reply).length : 0);
-    let crash = 0; if (usage && usage.posthog) for (const x of crashGroups()) if (x.w && !settled(fixState(x))) crash++;
+    let crash = 0; if (pulse && pulse.posthog) for (const x of crashGroups(pulse)) if (x.w && !settled(fixState(x))) crash++;
     set("tabUsage", crash, "bad");
   }
 
   // ---- triage: likely Google Play tester junk accounts (real signals only, never auto-deleted) ----
   let triagePick = new Set();
   // RevenueCat customers with no MouseOS account (installs that never signed in: store robots, debug builds)
-  let inst = null, instPick = new Set(), instLoading = null;
+  let inst = null, instPick = new Set();
   function loadInstalls() {
-    return instLoading = instLoading || api("rc_orphans").then((r) => {
+    return ask("rc_orphans").then((r) => {
       inst = { go: r.orphans.filter((o) => !o.keep), kept: r.orphans.filter((o) => o.keep), totals: r.totals, services: r.services };
       instPick = new Set(inst.go.map((o) => o.id)); render();
-    }).catch((e) => { inst = { error: e.message, go: [], kept: [] }; render(); }).finally(() => { instLoading = null; });
+    }, (e) => { inst = { error: e.message, go: [], kept: [] }; render(); });
   }
   // Who each account is, in one label. Only facts, no guessing: a Google robot has an address of Google's test lab;
   // « Non confirmé » signed up with an e-mail and never typed the code (a person or a bot: nothing tells them apart,
@@ -1037,7 +1066,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       // the result stays on screen, read back from RevenueCat and Supabase, not just a toast that disappears
       triagePick = new Set(); box.hidden = true; box.textContent = "";
       const out = $("triageResult"); out.hidden = false; out.className = "sub tres" + (bad.length ? " bad" : ""); out.textContent = parts.concat(bad).join(" · ") || "Rien n'a été supprimé.";
-      inst = null; await Promise.all([load(), loadInstalls()]);
+      forget("rc_orphans"); await Promise.all([load(), loadInstalls()]);
       if (!$("triagePanel").hidden) drawTriage();
     });
     row.append(no, yes); box.append(inp, row); inp.focus();
@@ -1186,9 +1215,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
-    const ap = el("div", "box"); ap.append(el("h3", null, "Dans l'app, 30 jours"), el("div", "sub", "Chargement…")); d.append(ap);
-    api("person", { user_id: a.id }).then((p) => { if ($("drawer").hidden || !ap.isConnected) return; inApp(ap, p); })
-      .catch((e) => { if (ap.isConnected) ap.lastChild.textContent = e.message; });
+    const ap = el("div", "box"), wait = el("div", "sub"); SKEL.lines(wait, 3); ap.append(el("h3", null, "Dans l'app, 30 jours"), wait); d.append(ap);
+    ask("person", { user_id: a.id }).then((p) => { if ($("drawer").hidden || !ap.isConnected) return; inApp(ap, p); })
+      .catch((e) => { if (ap.isConnected) wait.textContent = e.message; });
 
     const h = el("div", "box"); h.append(el("h3", null, "Achats"));
     const all = [...(a.subscriptions || []), ...(a.purchases || []).map((p) => ({ ...p, once: true }))].sort((x, y) => new Date(y.starts_at || 0) - new Date(x.starts_at || 0));
@@ -1267,15 +1296,11 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
 
   // ---- Avis: Google Play reviews of the last 7 days, answered from here ----
-  let reviews = null, reviewsLoading = null;
-  function ensureReviews() {
-    if (reviews) return Promise.resolve(reviews);
-    return reviewsLoading = reviewsLoading || api("reviews").then((r) => reviews = r)
-      .catch((e) => { reviews = { play: true, error: e.message, reviews: [] }; return reviews; }).finally(() => { reviewsLoading = null; });
-  }
+  let reviews = null;
+  function ensureReviews() { return ask("reviews").then((r) => reviews = r, (e) => reviews = { play: true, error: e.message, reviews: [] }); }
   const starsOf = (n) => { const s = el("span", "stars", "★".repeat(n)); s.append(el("span", null, "★".repeat(Math.max(0, 5 - n)))); s.setAttribute("aria-label", n + " étoiles sur 5"); return s; };
   async function loadReviews() {
-    $("rList").textContent = ""; $("rList").append(el("div", "sub", "Chargement…"));
+    if (!reviews) { SKEL.tiles($("rTiles"), 3, "tile"); SKEL.cards($("rList"), 3); }
     await ensureReviews(); drawReviews();
   }
   function drawReviews() {
@@ -1327,7 +1352,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   function drawState() {
     const acc = (data && data.accounts) || [], byId = (id) => (acc.find((a) => a.id === id) || {}).email;
     const unseen = acc.filter((a) => !a.seen && !a.error), rcErr = data && data.revenuecat_error;
-    const u = usage, t = inst && inst.totals;
+    const u = pulse, t = inst && inst.totals;
     const rows = [
       ["", "Supabase", "Comptes et connexion"],
       [!data ? "" : !data.revenuecat || rcErr ? "off" : "", "RevenueCat", !data ? "…" : !data.revenuecat ? "Clé absente" : rcErr ? "Clé refusée" : "Clé acceptée"],
@@ -1374,9 +1399,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     settingsLoaded = true; drawPasskeys(); drawState(); drawMinVersions();
     const lk = $("sLinks"); if (!lk.childNodes.length) for (const [n, d, h] of LINKS) { const a = el("a", "lnk"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, n + " ↗"), el("span", null, d)); lk.append(a); }
     const c = $("sCheck"); c.disabled = true;
-    inst = null; reviews = null; await Promise.all([ensureUsage(), ensureReviews(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
+    await Promise.all([ensurePulse(), ensureReviews(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
   }
-  $("sCheck").onclick = settingsLoad;
+  $("sCheck").onclick = () => { forget("reviews", "rc_orphans"); settingsLoad(); };
   function reopen(id) { const r = rows.find((x) => x.a.id === id); if (r) open(r); }
   $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("drawer").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("drawer").hidden = true; });
@@ -1393,7 +1418,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   $("triageDelete").onclick = triageAskDelete;
 
   // ---- Utilisation (PostHog, anonymous totals) ----
-  let usage = null;
+  let usage = null, pulse = null;
   function tab(which) {
     for (const [t, id] of [["tabSubs", "subs"], ["tabReviews", "reviews"], ["tabUsage", "usage"], ["tabBeta", "beta"], ["tabSettings", "settings"]]) { $(t).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
     if (which === "beta" && !betaData) loadBeta().catch(() => {});
@@ -1404,13 +1429,29 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   $("tabSubs").onclick = () => tab("subs"); $("tabReviews").onclick = () => tab("reviews"); $("tabUsage").onclick = () => tab("usage"); $("tabBeta").onclick = () => tab("beta"); $("tabSettings").onclick = () => tab("settings");
   const COLORS = { android: "#3ddc84", ios: "#8e8e93", macos: "#ff5a14", windows: "#2b88d8", linux: "#e9b000" };
   const FEAT = { pad: "Pavé tactile", keyboard: "Clavier", media: "Médias", music: "Musique", scroll: "Défilement", laser: "Laser", launcher: "Raccourcis", settings: "Réglages", slides: "Présentation", tv: "Télé", air: "Air", screen: "Écran", clipboard: "Presse-papiers" };
+  // ---- Loading skeletons: grey shapes where the content will land ----
+  const STEADY_WIDTHS = [72, 54, 86, 61, 78, 47, 66, 58], wd = (i, k = 1) => Math.round(STEADY_WIDTHS[i % STEADY_WIDTHS.length] * k) + "%";
+  const sk = (w, cls) => { const s = el("span", "sk" + (cls ? " " + cls : "")); s.style.width = w; s.setAttribute("aria-hidden", "true"); return s; };
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+  const SKEL = {
+    tiles: (box, n, cls = "kpi") => box.replaceChildren(el("span", "sr", "Chargement…"), ...many(n, (i) => { const d = el("div", cls + " skc"); d.append(sk(wd(i, 0.8)), sk(wd(i + 5, 0.55), "big"), sk(wd(i + 3))); return d; })),
+    bars: (box, n) => box.replaceChildren(...many(n, (i) => { const r = el("div", "row"); r.append(sk(wd(i)), sk(Math.max(12, 92 - i * 16) + "%", "bar"), sk("2.2em")); return r; })),
+    chart: (box) => { const c = el("div", "skchart"); c.setAttribute("aria-hidden", "true"); c.append(...many(30, (i) => { const b = el("span", "sk"); b.style.height = Math.round(28 + 30 * (0.5 + 0.5 * Math.sin(i / 3.1)) + 36 * i / 30) + "%"; return b; })); box.replaceChildren(c); },
+    rows: (tbody, cols, n, lead = 0) => tbody.replaceChildren(...many(n, (i) => {
+      const tr = el("tr", "skrow"); for (let c = 0; c < lead; c++) tr.append(el("td", "ck"));
+      for (let c = 0; c < cols; c++) { const td = el("td"); td.append(sk(c ? wd(i + c, 0.6) : wd(i))); if (!c) td.append(sk(wd(i + 4, 0.5), "sm")); tr.append(td); }
+      return tr;
+    })),
+    cards: (box, n) => box.replaceChildren(...many(n, (i) => { const d = el("div", "skcard"); d.append(sk("32%", "hd"), sk(wd(i)), sk(wd(i + 2, 0.7))); return d; })),
+    lines: (box, n) => box.replaceChildren(...many(n, (i) => sk(wd(i)))),
+  };
   // ---- Charts. One tooltip for all of them: it follows the mouse, a finger (tap or slide) and the keyboard (arrows). ----
   const nf = (v) => Number(v).toLocaleString("fr-FR"), pct = (x) => (x >= 0.995 || x < 0.005 ? Math.round(100 * x) : (100 * x).toFixed(x < 0.1 ? 1 : 0)).toString().replace(".", ",") + " %";
   const tip = el("div", "tip"); tip.setAttribute("aria-hidden", "true"); document.body.append(tip);
   let tipOwner = null, tipDone = null;
   // a line of the tooltip: an optional colour dot, a label, a value on the right
   function tipLine(color, label, value, cls) {
-    const r = el("div", "tl" + (cls ? " " + cls : "")), i = el("i"); if (color) i.style.background = color; else i.className = "none";
+    const r = el("div", "tl" + (cls ? " " + cls : "")), i = el("i"); if (color === "dash") i.className = "dash"; else if (color) i.style.background = color; else i.className = "none";
     r.append(i, el("span", null, label), el("strong", null, value)); return r;
   }
   // shows the tooltip above (x, y), screen coordinates, kept inside the window
@@ -1457,50 +1498,57 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
   function ok(x) { return Array.isArray(x) ? x : []; }
   const svgEl = (tag, attrs, text) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
-  // A stacked bar per day over 30 days: rows are [day, key, value]. Hover, tap or arrow keys read a day; a legend entry
-  // lights its series up when hovered and hides it when clicked (the scale follows what is shown).
-  function stacked(box, legend, list, prefer, colors, labels, off = new Set()) {
-    const days = {}, seen = new Set();
-    for (const [d, k, v] of list) { const o = days[d] = days[d] || {}; o[k] = (o[k] || 0) + v; seen.add(k); }
+  // A stacked bar per day: rows are [day, key, value]. `days` bars end today; with `compare`, the list also holds the
+  // `days` before, drawn as a dashed line behind the bars (same position = same place in its period). Hover, tap or arrow
+  // keys read a day; a legend entry lights its series up when hovered and hides it when clicked (the scale follows).
+  function stacked(box, legend, list, prefer, colors, labels, { days: n = 30, compare = false, off = new Set() } = {}) {
+    const byDay = {}, seen = new Set();
+    for (const [d, k, v] of list) { const o = byDay[d] = byDay[d] || {}; o[k] = (o[k] || 0) + v; seen.add(k); }
     box.textContent = ""; legend.textContent = "";
-    if (!list.length) { box.append(el("span", "sub", "Rien sur 30 jours.")); return; }
-    const keys = []; for (let i = 29; i >= 0; i--) keys.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+    const span = (from) => Array.from({ length: n }, (_, i) => new Date(Date.now() - (from - i) * 864e5).toISOString().slice(0, 10));
+    const keys = span(n - 1), before = compare ? span(2 * n - 1) : [];
+    if (!keys.some((k) => byDay[k])) { box.append(el("span", "sub", "Rien sur " + n + " jours.")); return; }
     const order = prefer.filter((p) => seen.has(p)).concat([...seen].filter((p) => !prefer.includes(p))), shown = order.filter((p) => !off.has(p));
-    const val = (k, p) => (days[k] || {})[p] || 0, tot = keys.map((k) => shown.reduce((s, p) => s + val(k, p), 0)), max = Math.max(1, ...tot);
-    const W = 600, H = 180, pad = 22, bw = (W - pad) / keys.length, y = (v) => H - v / max * (H - 10), sum = tot.reduce((a, b) => a + b, 0);
-    const s = svgEl("svg", { viewBox: `0 0 ${W} ${H + 18}`, class: "chart", tabindex: 0, role: "img", "aria-label": "30 jours, " + nf(sum) + " au total. Flèches gauche et droite pour lire chaque jour." });
+    const val = (k, p) => (byDay[k] || {})[p] || 0, total = (k) => shown.reduce((s, p) => s + val(k, p), 0);
+    const tot = keys.map(total), was = before.map(total), max = Math.max(1, ...tot, ...was);
+    const W = 600, H = 180, pad = 22, bw = (W - pad) / n, gap = Math.min(3, bw * 0.3), y = (v) => H - v / max * (H - 10), sum = tot.reduce((a, b) => a + b, 0);
+    const s = svgEl("svg", { viewBox: `0 0 ${W} ${H + 18}`, class: "chart", tabindex: 0, role: "img", "aria-label": n + " jours, " + nf(sum) + " au total. Flèches gauche et droite pour lire chaque jour." });
     for (const g of [0, 0.5, 1]) { s.append(svgEl("line", { x1: pad, x2: W, y1: y(g * max), y2: y(g * max), class: "grid" }), svgEl("text", { x: 0, y: y(g * max) + 4, class: "axis" }, Number.isInteger(g * max) ? g * max : "")); }
     const band = svgEl("rect", { class: "band", x: -W, y: 0, width: bw, height: H, rx: 4 }); s.append(band);
     const cols = keys.map((k, i) => {
-      const g = svgEl("g", { class: "col", style: `animation-delay:${i * 12}ms` }); let top = H;
-      for (const p of shown) { const v = val(k, p); if (!v) continue; const h = v / max * (H - 10); g.append(svgEl("rect", { x: pad + i * bw + 1.5, width: Math.max(1, bw - 3), y: top - h, height: h, fill: colors[p] || "#999", rx: 2, "data-k": p })); top -= h; }
+      const g = svgEl("g", { class: "col", style: `animation-delay:${Math.round(i * 360 / n)}ms` }); let top = H;
+      for (const p of shown) { const v = val(k, p); if (!v) continue; const h = v / max * (H - 10); g.append(svgEl("rect", { x: pad + i * bw + gap / 2, width: Math.max(1, bw - gap), y: top - h, height: h, fill: colors[p] || "#999", rx: Math.min(2, bw / 4), "data-k": p })); top -= h; }
       s.append(g); return g;
     });
-    for (const i of [0, 14, 29]) s.append(svgEl("text", { x: Math.min(W - 40, pad + i * bw), y: H + 15, class: "axis" }, new Date(keys[i]).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })));
+    if (compare) s.append(svgEl("path", { class: "prev", d: was.map((v, i) => (i ? "L" : "M") + (pad + i * bw) + " " + y(v) + " H" + (pad + (i + 1) * bw)).join(" ") }));
+    for (const i of [0, Math.floor(n / 2), n - 1]) s.append(svgEl("text", { x: Math.min(W - 40, pad + i * bw), y: H + 15, class: "axis" }, new Date(keys[i]).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })));
     box.append(s);
     let cur = -1;
+    const date = (k, o) => new Date(k).toLocaleDateString("fr-FR", o);
     const pick = (i) => {
-      cur = Math.max(0, Math.min(keys.length - 1, i)); s.classList.add("hov"); cols.forEach((g, j) => g.classList.toggle("on", j === cur)); band.setAttribute("x", pad + cur * bw);
+      cur = Math.max(0, Math.min(n - 1, i)); s.classList.add("hov"); cols.forEach((g, j) => g.classList.toggle("on", j === cur)); band.setAttribute("x", pad + cur * bw);
       const k = keys[cur], lines = shown.filter((p) => val(k, p)).map((p) => tipLine(colors[p] || "#999", labels[p] || p, nf(val(k, p))));
-      const r = s.getBoundingClientRect(), sc = r.width / W, head = el("b", null, new Date(k).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
-      showTip(s, [head, ...(lines.length ? lines : [el("div", "sub", "Rien ce jour-là")]), ...(lines.length > 1 ? [tipLine(null, "Total", nf(tot[cur]), "sum")] : [])], r.left + (pad + (cur + 0.5) * bw) * sc, r.top + y(tot[cur]) * sc, reset);
+      const r = s.getBoundingClientRect(), sc = r.width / W, head = el("b", null, date(k, { weekday: "long", day: "numeric", month: "long" }));
+      const foot = lines.length > 1 ? [tipLine(null, "Total", nf(tot[cur]), "sum")] : [];
+      if (compare) foot.push(tipLine("dash", "Période d'avant (" + date(before[cur], { day: "numeric", month: "short" }) + ")", nf(was[cur]), "was" + (foot.length ? "" : " sum")));
+      showTip(s, [head, ...(lines.length ? lines : [el("div", "sub", "Rien ce jour-là")]), ...foot], r.left + (pad + (cur + 0.5) * bw) * sc, r.top + y(Math.max(tot[cur], was[cur] || 0)) * sc, reset);
     };
     const reset = () => { cur = -1; s.classList.remove("hov"); cols.forEach((g) => g.classList.remove("on")); band.setAttribute("x", -W); }, leave = () => hideTip(s);
     const under = (e) => { const r = s.getBoundingClientRect(); return Math.floor(((e.clientX - r.left) * W / r.width - pad) / bw); };
     s.addEventListener("pointermove", (e) => pick(under(e))); s.addEventListener("pointerdown", (e) => pick(under(e)));
     s.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") leave(); });
-    s.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1, Home: -99, End: 99 }[e.key]; if (!d) return; e.preventDefault(); pick((cur < 0 ? keys.length - 1 : cur) + d); });
-    s.addEventListener("focus", () => { if (cur < 0 && s.matches(":focus-visible")) pick(keys.length - 1); }); s.addEventListener("blur", leave);
+    s.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1, Home: -999, End: 999 }[e.key]; if (!d) return; e.preventDefault(); pick((cur < 0 ? n - 1 : cur) + d); });
+    s.addEventListener("focus", () => { if (cur < 0 && s.matches(":focus-visible")) pick(n - 1); }); s.addEventListener("blur", leave);
     for (const p of order) {
       const b = el("button", "lg"), i = el("i"); b.type = "button"; b.setAttribute("aria-pressed", String(!off.has(p))); i.style.background = colors[p] || "#999";
       b.append(i, document.createTextNode(labels[p] || p)); b.title = off.has(p) ? "Afficher" : "Masquer";
-      b.onclick = () => { const o = new Set(off); o.has(p) ? o.delete(p) : o.add(p); if (o.size < order.length) stacked(box, legend, list, prefer, colors, labels, o); };
+      b.onclick = () => { const o = new Set(off); o.has(p) ? o.delete(p) : o.add(p); if (o.size < order.length) stacked(box, legend, list, prefer, colors, labels, { days: n, compare, off: o }); };
       const solo = (on) => { s.classList.toggle("solo", on); s.querySelectorAll("rect[data-k]").forEach((r) => r.classList.toggle("pick", on && r.dataset.k === p)); };
       b.onpointerenter = () => solo(!off.has(p)); b.onpointerleave = () => solo(false); b.onfocus = () => solo(!off.has(p)); b.onblur = () => solo(false);
       legend.append(b);
     }
+    if (compare) { const w = el("span", "lgprev"); w.append(el("i"), document.createTextNode(n + " jours d'avant")); legend.append(w); }
   }
-
   // ---- Problems: crashes grouped by what and where, connection and purchase trouble explained ----
   const PH_ISSUE = "https://eu.posthog.com/project/353979/error_tracking/";
   const TCOL = { $exception: "#d23e00", computer_not_found: "#e9b000", computer_link_failed: "#2b88d8", computer_link_lost: "#8e8e93", purchase_failed: "#b42318" };
@@ -1527,7 +1575,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     { type: "ProviderException", msg: "Keystore operation failed", in: "2.27.0", why: "PR 439", harmless: "Coffre-fort (Keystore) du téléphone en panne : connecté jusqu'à la fermeture de l'app, plus de plantage" },
   ];
   // The newest version each platform runs today (14 days), from "latest" (older function: the 7-day "versions").
-  const newest = (p) => { const l = ok(usage && usage.latest).find((x) => x[0] === p); return (l ? arr(l[1]) : ok(usage && usage.versions).filter((x) => x[0] === p).map((x) => x[1])).filter((v) => v && v !== "null").sort(vcmp).pop() || ""; };
+  const newest = (p) => { const l = ok(pulse && pulse.latest).find((x) => x[0] === p); return (l ? arr(l[1]) : ok(pulse && pulse.versions).filter((x) => x[0] === p).map((x) => x[1])).filter((v) => v && v !== "null").sort(vcmp).pop() || ""; };
   // Where a crash stands: back (fixed but seen again on a fixed version), fixed (only old versions still send it),
   // coming (fixed in a version not out yet), gone (no fix noted, but nothing for 14 days and every platform moved on), or "".
   function fixState(x) {
@@ -1554,9 +1602,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const plats = (ps) => ps.map((p) => PLAT[p] || p).join(", ");
   const durS = (sec) => sec == null || isNaN(sec) ? "" : sec < 60 ? Math.round(sec) + " s" : sec < 3600 ? Math.round(sec / 60) + " min" : Math.round(sec / 3600) + " h";
 
-  function crashGroups() {
+  function crashGroups(src) {
     const g = {};
-    for (const [i, t, m, f, ps, vs, c, u, w, t0, t1, fresh, handled] of ok(usage.crashes)) {
+    for (const [i, t, m, f, ps, vs, c, u, w, t0, t1, fresh, handled] of ok(src.crashes)) {
       const type = arr(t)[0] || "", msg = arr(m)[0] || "", fns = arr(f), top = fns.find((x) => String(x).startsWith("remote.")) || fns[0] || "";
       const short = String(top).replace(/^remote\.(ui\.)?/, "");
       // the Kotlin file: the first part of the name that starts with a capital ("platform.AndroidThrows$item…" → AndroidThrows)
@@ -1582,10 +1630,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     return r;
   }
   function problems() {
-    const crashes = crashGroups(), links = ok(usage.links), alerts = [];
+    const crashes = crashGroups(usage), links = ok(usage.links), alerts = [];
     // crashes table
     const cb = $("uCrash"); cb.textContent = "";
-    if (!crashes.length) { const tr = el("tr"); const td = el("td", "empty", "Aucun plantage sur 30 jours."); td.colSpan = 7; tr.append(td); cb.append(tr); }
+    if (!crashes.length) { const tr = el("tr"); const td = el("td", "empty", "Aucun plantage sur " + per() + "."); td.colSpan = 7; tr.append(td); cb.append(tr); }
     for (const x of crashes) {
       const vs = [...x.vs].sort(vcmp), st = fixState(x), fixed = settled(st) ? st.note : "";
       const name = x.type.split(".").pop(), hint = [...x.ps].map((p) => HINT[name + "|" + p]).find(Boolean) || "";
@@ -1606,7 +1654,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     }
     // connections and purchases table, and one alert per kind
     const lb = $("uLinks"); lb.textContent = ""; const byEv = {};
-    if (!links.length) { const tr = el("tr"); const td = el("td", "empty", "Aucun problème de connexion ni d'achat sur 30 jours."); td.colSpan = 7; tr.append(td); lb.append(tr); }
+    if (!links.length) { const tr = el("tr"); const td = el("td", "empty", "Aucun problème de connexion ni d'achat sur " + per() + "."); td.colSpan = 7; tr.append(td); lb.append(tr); }
     for (const [ev, p, v, r, l, c, u, w, never, med, t1] of links) {
       const why = linkWhy(ev, r, l, never, c, med);
       const tr = el("tr"); tr.append(el("td", "email", TLAB[ev] || ev), el("td", null, why));
@@ -1620,13 +1668,13 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       alerts.push({ lvl: ev.startsWith("purchase") ? (ev === "purchase_failed" ? "bad" : "") : "warn", u, w, title: TLAB[ev] || ev,
         sub: [top ? top[0] : "", plats([...b.ps]), c + " fois" + (w ? ", dont " + w + " cette semaine (" + plural(u7, "appareil", "appareils") + ")" : ""), "dernière fois " + when(t1)].filter(Boolean).join(" · ") });
     }
-    for (const [p, st, u] of ok(usage.perms)) if (st !== "granted") alerts.push({ lvl: "warn", u, w: 0, title: "Contrôle non autorisé sur " + (PLAT[p] || p), sub: "Encore bloqué aujourd'hui : l'ordinateur n'a pas la permission de bouger la souris" });
+    for (const [p, st, u] of ok(pulse.perms)) if (st !== "granted") alerts.push({ lvl: "warn", u, w: 0, title: "Contrôle non autorisé sur " + (PLAT[p] || p), sub: "Encore bloqué aujourd'hui : l'ordinateur n'a pas la permission de bouger la souris" });
     // the alerts, worst first
     const box = $("uAlerts"); box.textContent = "";
     // what is happening now first: red before the rest, then this week's count, then devices over 30 days
     alerts.sort((a, b) => (b.lvl === "bad" && b.w > 0) - (a.lvl === "bad" && a.w > 0) || (b.w > 0) - (a.w > 0) || (b.lvl === "bad") - (a.lvl === "bad") || b.w - a.w || b.u - a.u);
     const open = alerts.filter((x) => !x.done), done = alerts.filter((x) => x.done);
-    if (!open.length) { const a = el("div", "alert ok"); a.append(el("span", "dot"), el("div", null, done.length ? "Rien d'ouvert : tout ce qui est remonté est déjà réglé." : "Aucun problème remonté sur 30 jours."), el("span")); box.append(a); }
+    if (!open.length) { const a = el("div", "alert ok"); a.append(el("span", "dot"), el("div", null, done.length ? "Rien d'ouvert : tout ce qui est remonté est déjà réglé." : "Aucun problème remonté sur " + per() + "."), el("span")); box.append(a); }
     const row = (x, into) => {
       const a = el("div", "alert " + x.lvl), mid = el("div"); mid.append(el("b", null, x.title), el("div", "sub", x.sub));
       if (x.fix) mid.append(el("span", x.back ? "fix back" : "fix", (x.back ? "↺ " : "✓ ") + x.fix));
@@ -1642,38 +1690,60 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       box.append(d);
     }
     // per day
-    stacked($("uTrouble"), $("uTroubleLegend"), ok(usage.trouble), Object.keys(TCOL), TCOL, TLAB);
-    // first run funnel
+    stacked($("uTrouble"), $("uTroubleLegend"), ok(usage.trouble), Object.keys(TCOL), TCOL, TLAB, { days: period, compare: true });
     const fu = ok(usage.funnel)[0] || [];
     funnel($("uFunnel"), ["Choix de la langue", "Écran d'accueil", "Guide", "Compte connecté", "Ordinateur relié", "Première fonction utilisée"].map((label, i) => [label, fu[i] || 0]), true);
   }
 
-  // PostHog's numbers, asked once and shared by the main screen, the Utilisation tab and Réglages
-  let usageLoading = null, usageDrawn = false;
-  function ensureUsage(fresh) {
-    if (usage && !fresh) return Promise.resolve(usage);
-    return usageLoading = usageLoading || api("usage").then((u) => { usage = u; return u; })
-      .catch((e) => { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); return null; })
-      .finally(() => { usageLoading = null; });
+  // PostHog: `pulse` has the numbers with their own fixed window (main screen, Réglages, alerts), `usage` the Utilisation tab's
+  // over `period` days (7, 30 or 90), kept per period so going back to one is instant.
+  let usageDrawn = false, period = 30;
+  const per = () => period + " jours";
+  $("uPer").onclick = (e) => {
+    const b = e.target.closest("button[data-d]"); if (!b || +b.dataset.d === period) return;
+    period = +b.dataset.d; $("uPer").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    usageDrawn = true; loadUsage();
+  };
+  // "▲ 20 % vs les 30 jours d'avant": green when it goes the good way. pts: compare two rates in points; worse: up is bad.
+  function vsBefore(now, before, { pts = false, worse = false } = {}) {
+    const f = document.createDocumentFragment(), vs = " vs les " + per() + " d'avant";
+    if (now == null || before == null || (!pts && !before)) { f.append(before === 0 && now ? "nouveau sur la période" : "rien avant pour comparer"); return f; }
+    const d = pts ? Math.round(100 * (now - before)) : Math.round(100 * (now - before) / before);
+    const t = el("b", "trend " + (!d ? "" : (d > 0) !== worse ? "up" : "down"), (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + (d ? d + (pts ? " pt" + (Math.abs(d) > 1 ? "s" : "") : " %") : ""));
+    f.append(t, vs); return f;
   }
+  const quiet = (e) => { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); return null; };
+  function ensurePulse() { return ask("pulse").then((p) => pulse = p, quiet); }
   async function loadUsage() {
-    $("uTiles").textContent = ""; $("uTiles").append(el("div", "kpi", "Chargement…"));
-    if (!await ensureUsage(usageDrawn)) return;
-    usageDrawn = true;
+    if (!usageDrawn) {
+      SKEL.tiles($("uTiles"), 6); SKEL.cards($("uAlerts"), 2); SKEL.chart($("uTrouble")); SKEL.chart($("uDaily")); SKEL.bars($("uFunnel"), 6);
+      SKEL.rows($("uCrash"), 7, 3); SKEL.rows($("uLinks"), 7, 2); for (const id of ["uFeat", "uVer", "uCountry"]) SKEL.bars($(id), 5);
+    }
+    document.querySelectorAll("#usage .per").forEach((x) => { x.textContent = per(); });
+    $("usage").classList.toggle("busy", usageDrawn);
+    const days = period, [p, u] = await Promise.all([ensurePulse(), ask("usage", { days }).catch(quiet)]);
+    if (days !== period) return;
+    $("usage").classList.remove("busy");
+    if (!p || !u) return;
+    usage = u; usageDrawn = true;
     $("uWarn").hidden = usage.posthog; $("uWarn").textContent = "PostHog n'est pas encore branché : ajoute la clé POSTHOG_PERSONAL_API_KEY dans Supabase (Edge Functions → Secrets).";
     if (!usage.posthog) { $("uTiles").textContent = ""; return; }
-    const a = ok(usage.active)[0] || [0, 0, 0, 0], n = ok(usage.fresh)[0] || [0, 0], act = ok(usage.activation)[0] || [0, 0, 0];
-    const trend = a[2] ? Math.round(100 * (a[1] - a[2]) / a[2]) : null;
-    const daily = () => showPanel("uDaily");
-    const tl = [["Actifs aujourd'hui", nf(a[0]), "", "appareils", daily], ["Actifs, 7 jours", nf(a[1]), "hl", trend == null ? "appareils" : (trend >= 0 ? "+" : "") + trend + " % vs semaine d'avant", daily], ["Actifs, 30 jours", nf(a[3]), "", "appareils", daily],
-                ["Nouvelles installations", nf(n[0]), "", "7 jours", daily], ["Téléphones reliés à un ordi", act[0] ? Math.round(100 * act[1] / act[0]) + " %" : "–", "", act[1] + " sur " + act[0] + ", 30 jours", () => showPanel("uFunnel")]];
-    const h = ok(usage.health)[0];
-    if (h && h[0]) { const free = Math.round(100 * Math.max(0, h[0] - h[1]) / h[0]); tl.splice(1, 0, ["Sans plantage, 7 jours", free + " %", free >= 99 ? "good" : free >= 95 ? "" : "bad", h[1] + " sur " + h[0] + " appareils ont planté", () => showPanel("uCrash")]); }
-    kpis($("uTiles"), tl);
-    stacked($("uDaily"), $("uLegend"), ok(usage.daily), ["android", "ios", "macos", "windows", "linux"], COLORS, PLAT);
+    // this period against the one before: [devices, crashed, failed to connect, phones, phones linked] × [now, before]
+    const a = ok(pulse.active)[0] || [0], c = ok(usage.compare)[0] || Array(10).fill(0), ins = ok(usage.installs)[0] || [0, 0];
+    const rate = (x, of) => of ? x / of : null, free = [rate(c[0] - c[2], c[0]), rate(c[1] - c[3], c[1])], linked = [rate(c[8], c[6]), rate(c[9], c[7])];
+    const pc = (x) => x == null ? "–" : Math.round(100 * x) + " %", P = ", " + per();
+    kpis($("uTiles"), [
+      ["Actifs aujourd'hui", nf(a[0]), "", "appareils", () => showPanel("uDaily")],
+      ["Actifs" + P, nf(c[0]), "hl", vsBefore(c[0], c[1]), () => showPanel("uDaily")],
+      ["Sans plantage" + P, pc(free[0]), free[0] == null ? "" : free[0] >= 0.99 ? "good" : free[0] >= 0.95 ? "" : "bad", vsBefore(free[0], free[1], { pts: true }), () => showPanel("uCrash")],
+      ["Nouvelles installations" + P, nf(ins[0]), "", vsBefore(ins[0], ins[1]), () => showPanel("uDaily")],
+      ["Téléphones reliés à un ordi" + P, pc(linked[0]), "", vsBefore(linked[0], linked[1], { pts: true }), () => showPanel("uFunnel")],
+      ["Connexions ratées" + P, nf(c[4]), c[4] ? "" : "good", vsBefore(c[4], c[5], { worse: true }), () => showPanel("uLinks")],
+    ]);
+    stacked($("uDaily"), $("uLegend"), ok(usage.daily), ["android", "ios", "macos", "windows", "linux"], COLORS, PLAT, { days: period, compare: true });
     problems();
-    bars($("uFeat"), ok(usage.features).map(([f, u]) => [FEAT[f] || f, u]), a[3]);
-    bars($("uVer"), ok(usage.versions).map(([p, v, u]) => [(PLAT[p] || p) + " " + v, u]));
+    bars($("uFeat"), ok(usage.features).map(([f, u]) => [FEAT[f] || f, u]), c[0]);
+    bars($("uVer"), ok(pulse.versions).map(([p, v, u]) => [(PLAT[p] || p) + " " + v, u]));
     let names; try { names = new Intl.DisplayNames(["fr"], { type: "region" }); } catch (_) { names = null; }
     bars($("uCountry"), ok(usage.countries).map(([c, u]) => [c && names ? (names.of(c) || c) : (c || "Inconnu"), u]));
   }
@@ -1709,10 +1779,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
   const USE = { computer: "Ordinateur", tv: "Télé", slides: "Présentation" };
   async function loadBeta() {
-    $("bRows").textContent = ""; const tr = el("tr"), td = el("td", "empty", "Chargement…"); td.colSpan = 5; tr.append(td); $("bRows").append(tr);
+    if (!betaData) SKEL.rows($("bRows"), 4, 5, 1);
     try { betaData = await api("beta", { op: "list" }); }
     catch (e) {
-      betaData = null;
+      betaData = null; const tr = el("tr"), td = el("td", "empty"); td.colSpan = 5; tr.append(td); $("bRows").replaceChildren(tr);
       // The Worker answers 404 on /backoffice/* while it still runs the version from before the back office (not deployed yet).
       td.textContent = /^beta 404/.test(e.message) ? "Le Worker bêta n'est pas encore à jour : les inscrits sont bien là, mais il faut le redéployer (cd beta && npx wrangler deploy, après la migration 0002)."
         : /^beta 5\d\d/.test(e.message) ? "Le Worker bêta a une erreur (" + e.message + "). La base est intacte : regarde ses journaux dans Cloudflare." : e.message;
