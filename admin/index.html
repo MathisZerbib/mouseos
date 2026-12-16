@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FAywyRB7fy7/hmsesh0PKa7luxhWJI+nr2zEuhJvxrg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RZQyo3EYJNEWDxLJ9TU69tG6gM5znDZ0rcxoM7IjEbg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -123,7 +123,7 @@ tbody tr:first-child td{border-top:0}
 th[aria-sort]{color:var(--ink)}
 .sorth{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}.sorth:hover{color:var(--ink)}.sorth:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
 .sorth i{font-style:normal;color:var(--signal)}
-td.land{white-space:nowrap}td.land .sub{white-space:normal}
+td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal}
 .chip.wl.w-client{background:var(--ok-soft);color:var(--ok)}.chip.wl.w-review{background:var(--signal-soft);color:var(--signal)}
 .chip.wl.w-robot,.chip.wl.w-unconfirmed{background:var(--warn-soft);color:var(--warn)}
 .offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px;font-size:14.5px}.offer svg{color:var(--signal);flex:none}.offer span{flex:1;min-width:180px}
@@ -305,7 +305,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 #drawer{animation:fade .18s ease-out}#drawer .in{animation:slidein .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes fade{from{opacity:0}}@keyframes slidein{from{transform:translateX(40px);opacity:.4}}@keyframes slideup{from{transform:translateY(60px);opacity:.4}}
 @media (min-width:1500px){.wrap{max-width:1320px}}
-@media (min-width:721px) and (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#subs .tbl th:nth-child(7),#rows td:nth-child(7){display:none}#rows .sub{white-space:nowrap}}
+@media (min-width:721px) and (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#subs .tbl th:nth-child(8),#rows td:nth-child(8){display:none}#rows .sub{white-space:nowrap}}
 /* Phones: tabs become a bottom bar, tables become cards, the account sheet slides up from the bottom. */
 @media (max-width:720px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px 13px 11px}.kpi b{font-size:25px}
@@ -345,8 +345,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   #rows tr{grid-template-columns:minmax(0,1fr) auto}
   #rows td:nth-child(2){justify-self:end}#rows td:nth-child(3){font-size:13.5px}
   #rows td:nth-child(4){justify-self:end;text-align:right;font-size:12.5px;color:var(--soft);max-width:18ch}
-  #rows td:nth-child(5),#rows td:nth-child(7){display:none}
-  #rows td:nth-child(6){font-size:12.5px;color:var(--soft)}
+  #rows td:nth-child(6),#rows td:nth-child(8){display:none}
+  #rows td:nth-child(5),#rows td:nth-child(7){font-size:12.5px;color:var(--soft)}#rows td:nth-child(7){justify-self:end;text-align:right}
   .bar select{flex:1 1 calc(50% - 4px);min-width:0}.bar select.phone{display:block}
   .email{word-break:normal;overflow-wrap:anywhere}
   #bRows tr{grid-template-columns:auto minmax(0,1fr) auto}
@@ -741,6 +741,16 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   let regions; try { regions = new Intl.DisplayNames(["fr"], { type: "region" }); } catch (_) { regions = null; }
   const land = (c) => c ? (regions && regions.of(c)) || c : ""; // "FR" → "France"
   const PLAT = { android: "Android", ios: "iPhone", iOS: "iPhone", macos: "Mac", macOS: "Mac", windows: "Windows", linux: "Linux" };
+  const TV = { samsung: "TV Samsung", lg: "TV LG", google_tv: "Google TV", google: "Google TV" };
+  // Every device an account used: phones and computers first, then TVs (RevenueCat's last platform when PostHog has none).
+  function devices(a) {
+    const name = (k) => k.startsWith("tv:") ? TV[k.slice(3)] || "TV " + k.slice(3) : PLAT[k] || k;
+    const all = [...new Set((a.devices || []).map(name))];
+    if (!all.length && a.platform) all.push(PLAT[a.platform] || a.platform);
+    const rank = (d) => { const i = ["Android", "iPhone", "Mac", "Windows", "Linux"].indexOf(d); return i < 0 ? 9 : i; };
+    return all.sort((x, y) => rank(x) - rank(y));
+  }
+  const isTv = (d) => /TV/.test(d);
   const STORE = { play_store: "Google Play", app_store: "App Store", test_store: "Test Store", promotional: "Offert", stripe: "Stripe", rc_billing: "Web" };
   const PLAN = (pid) => ({ prod13356eaf77: "À vie", prod739223cfdf: "À vie", prod435973f33a: "Annuel", proda14d45452e: "Annuel", prod9f610f335f: "Annuel",
                            prod9c7be37932: "Mensuel", prod75fbc89935: "Mensuel", prode2b82c0f0f: "Mensuel" })[pid] || "Pro";
@@ -1047,7 +1057,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const FACETS = [
     ["fWho", "Tout le monde", (r) => WHO[who(r)]],
     ["fPlan", "Toutes les formules", (r) => r.s.plan === "–" ? "Sans formule" : r.s.plan],
-    ["fDev", "Tous les appareils", (r) => PLAT[r.a.platform] || r.a.platform || "Inconnu"],
+    ["fDev", "Tous les appareils", (r) => devices(r.a).length ? devices(r.a) : "Inconnu"],
     ["fCountry", "Tous les pays", (r) => land(r.a.country) || "Inconnu"],
     ["fAct", "Toute activité", activity],
   ];
@@ -1057,6 +1067,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     ["state", "État", (r) => r.s.order],
     ["plan", "Formule", (r) => r.s.plan === "–" ? "~" : r.s.plan],
     ["date", "Date", (r) => r.s.at || 0],
+    ["dev", "Appareils", (r) => devices(r.a).join(" ") || "~"],
     ["seen", "Vu", (r) => lastActive(r.a)],
     ["country", "Pays", (r) => (land(r.a.country) || "~") + " " + (r.a.region || "")],
     ["created", "Inscrit", (r) => new Date(r.a.created_at).getTime()],
@@ -1067,7 +1078,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const f = COLS.find((c) => c[0] === sort.k)[2];
     return (x, y) => (sort.up ? 1 : -1) * cmp(f(x), f(y)) || new Date(y.a.created_at) - new Date(x.a.created_at);
   }
-  function setSort(k) { sort = !k ? null : sort && sort.k === k ? { k, up: !sort.up } : { k, up: k === "email" || k === "country" || k === "plan" }; page = 0; render(); }
+  function setSort(k) { sort = !k ? null : sort && sort.k === k ? { k, up: !sort.up } : { k, up: k === "email" || k === "country" || k === "plan" || k === "dev" }; page = 0; render(); }
   function drawHeads() {
     const h = $("heads"); h.textContent = "";
     for (const [k, title] of COLS) {
@@ -1083,7 +1094,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   // One drop-down, rebuilt with the counts of the accounts the other filters leave.
   function drawFacet(id, all, key, list) {
     const sel = $(id), keep = sel.dataset.v || "", n = new Map();
-    for (const r of list) n.set(key(r), (n.get(key(r)) || 0) + 1);
+    for (const r of list) for (const v of [].concat(key(r))) n.set(v, (n.get(v) || 0) + 1);
     sel.textContent = ""; sel.append(new Option(all, ""));
     for (const [v, c] of [...n].sort((x, y) => y[1] - x[1] || cmp(x[0], y[0]))) sel.append(new Option(v + " · " + c, v));
     if (keep && !n.has(keep)) sel.append(new Option(keep + " · 0", keep));
@@ -1112,8 +1123,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   function exportCsv() {
     const day = (t) => t ? new Date(t).toISOString().slice(0, 10) : "";
     const cell = (v) => /[";\n]/.test(v = String(v ?? "")) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    const lines = [["E-mail", "Qui", "État", "Formule", "Date", "Appareil", "Version", "Vu le", "Activité", "Pays", "Région", "Inscrit le"]]
-      .concat(listed.map((r) => { const { a, s } = r; return [a.email, WHO[who(r)], s.state, s.plan, s.date, PLAT[a.platform] || a.platform, a.app_version, day(lastActive(a)), activity(r), land(a.country), a.region, day(a.created_at)]; }));
+    const lines = [["E-mail", "Qui", "État", "Formule", "Date", "Appareils", "Version", "Vu le", "Activité", "Pays", "Région", "Inscrit le"]]
+      .concat(listed.map((r) => { const { a, s } = r; return [a.email, WHO[who(r)], s.state, s.plan, s.date, devices(a).join(" + "), a.app_version, day(lastActive(a)), activity(r), land(a.country), a.region, day(a.created_at)]; }));
     const link = el("a"); link.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map((l) => l.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     link.download = "mouseos-comptes-" + day(Date.now()) + ".csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
@@ -1125,7 +1136,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (!$("triagePanel").hidden) drawTriage();
     const q = $("q").value.trim().toLowerCase(), wantTests = [WHO.test, WHO.review].includes(facet("fWho"));
     const found = rows.filter((r) => (wantTests || !isTest(r)) && (!q || (r.a.email || "").toLowerCase().includes(q) || r.a.id.includes(q)) && FILTERS[filter](r));
-    const pass = (r, skip) => FACETS.every(([id, , key]) => id === skip || !facet(id) || key(r) === facet(id));
+    const pass = (r, skip) => FACETS.every(([id, , key]) => id === skip || !facet(id) || [].concat(key(r)).includes(facet(id)));
     for (const [id, all, key] of FACETS) drawFacet(id, all, key, (id === "fWho" ? rows.filter((r) => (!q || (r.a.email || "").toLowerCase().includes(q)) && FILTERS[filter](r)) : found).filter((r) => pass(r, id)));
     const shown = found.filter((r) => pass(r));
     document.querySelectorAll("#fSeg button").forEach((x) => { const k = rows.filter((r) => (wantTests || !isTest(r)) && pass(r) && FILTERS[x.dataset.f](r)).length; x.textContent = x.dataset.label || (x.dataset.label = x.textContent); if (k) x.append(el("small", null, String(k))); });
@@ -1150,10 +1161,12 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       const c2 = el("td"); c2.append(el("span", "pill " + s.pill, s.state));
       const c3 = el("td", s.store || s.plan !== "–" ? null : "nil"); c3.append(el("div", null, s.plan)); if (s.store) { const st = el("div", "sub", s.store); if (s.test) st.append(el("span", "chip", "test")); c3.append(st); }
       const c4 = el("td", null, s.date);
-      const t = lastActive(a), c5 = el("td"); c5.append(el("div", null, ago(t)), el("div", "sub", PLAT[a.platform] || a.platform || "appareil inconnu"));
-      const c6 = el("td", "land", a.country ? flag(a.country) + land(a.country) : "–"); if (a.country && a.region) c6.append(el("div", "sub", a.region));
-      const c7 = el("td", "sub", fmt(a.created_at));
-      tr.append(c1, c2, c3, c4, c5, c6, c7);
+      const d = devices(a), tvs = d.filter(isTv), c5 = el("td"); c5.append(el("div", null, d.filter((x) => !isTv(x)).join(" · ") || (tvs.length ? "" : "–")));
+      if (tvs.length || a.app_version) c5.append(el("div", "sub", tvs.join(" · ") || a.app_version));
+      const c6 = el("td", "sub", ago(lastActive(a)));
+      const c7 = el("td", "land", a.country ? flag(a.country) + land(a.country) : "–"); if (a.country && a.region) c7.append(el("div", "sub", a.region));
+      const c8 = el("td", "sub", fmt(a.created_at));
+      tr.append(c1, c2, c3, c4, c5, c6, c7, c8);
       tr.onclick = () => open(r); tr.onkeydown = (e) => { if (e.key === "Enter") open(r); };
       tb.append(tr);
     }
@@ -1169,7 +1182,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
     const kv = (l, v) => { dl.append(el("dt", null, l), el("dd", null, v || "–")); };
     kv("Inscrit le", fmt(a.created_at)); kv("Dernière connexion", ago(a.last_sign_in_at)); kv("E-mail confirmé", a.confirmed ? "Oui" : "Non");
-    kv("Connexion", signIn(a).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.region ? " · " + a.region : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
+    kv("Connexion", signIn(a).join(", ")); kv("Appareils", devices(a).join(", ") + (a.app_version ? " · app " + a.app_version : "")); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.region ? " · " + a.region : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
