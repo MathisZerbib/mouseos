@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6xjwMVULX2QI24WRKByzoMQ1+QUWsKYbF4ymAzZOKJA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XNqZgFX8WBdhQGyhIHSo5fGIS/F9GP8RKjvTsMErZE='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -1098,7 +1098,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     ["date", "Date", (r) => r.s.at || 0],
     ["dev", "Appareils", (r) => devices(r.a).join(" ") || "~"],
     ["seen", "Vu", (r) => lastActive(r.a)],
-    ["country", "Pays", (r) => (land(r.a.country) || "~") + " " + (r.a.region || "")],
+    ["country", "Pays", (r) => (land(r.a.country) || "~") + " " + (r.a.place || "")],
     ["created", "Inscrit", (r) => new Date(r.a.created_at).getTime()],
   ];
   const cmp = (x, y) => typeof x === "number" ? x - y : x.localeCompare(y, "fr");
@@ -1152,8 +1152,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   function exportCsv() {
     const day = (t) => t ? new Date(t).toISOString().slice(0, 10) : "";
     const cell = (v) => /[";\n]/.test(v = String(v ?? "")) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    const lines = [["E-mail", "Qui", "État", "Formule", "Date", "Appareils", "Version", "Vu le", "Activité", "Pays", "Région", "Inscrit le"]]
-      .concat(listed.map((r) => { const { a, s } = r; return [a.email, WHO[who(r)], s.state, s.plan, s.date, devices(a).join(" + "), a.app_version, day(lastActive(a)), activity(r), land(a.country), a.region, day(a.created_at)]; }));
+    const lines = [["E-mail", "Qui", "État", "Formule", "Date", "Appareils", "Version", "Vu le", "Activité", "Pays", "Lieu", "Inscrit le"]]
+      .concat(listed.map((r) => { const { a, s } = r; return [a.email, WHO[who(r)], s.state, s.plan, s.date, devices(a).join(" + "), a.app_version, day(lastActive(a)), activity(r), land(a.country), a.place, day(a.created_at)]; }));
     const link = el("a"); link.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map((l) => l.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     link.download = "mouseos-comptes-" + day(Date.now()) + ".csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
@@ -1193,7 +1193,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       const d = devices(a), tvs = d.filter(isTv), c5 = el("td"); c5.append(el("div", null, d.filter((x) => !isTv(x)).join(" · ") || (tvs.length ? "" : "–")));
       if (tvs.length || a.app_version) c5.append(el("div", "sub", tvs.join(" · ") || a.app_version));
       const c6 = el("td", "sub", ago(lastActive(a)));
-      const c7 = el("td", "land", a.country ? flag(a.country) + land(a.country) : "–"); if (a.country && a.region) c7.append(el("div", "sub", a.region));
+      const c7 = el("td", "land", a.country ? flag(a.country) + land(a.country) : "–"); if (a.place) c7.append(el("div", "sub", a.place));
       const c8 = el("td", "sub", fmt(a.created_at));
       tr.append(c1, c2, c3, c4, c5, c6, c7, c8);
       tr.onclick = () => open(r); tr.onkeydown = (e) => { if (e.key === "Enter") open(r); };
@@ -1211,7 +1211,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
     const kv = (l, v) => { dl.append(el("dt", null, l), el("dd", null, v || "–")); };
     kv("Inscrit le", fmt(a.created_at)); kv("Dernière connexion", ago(a.last_sign_in_at)); kv("E-mail confirmé", a.confirmed ? "Oui" : "Non");
-    kv("Connexion", signIn(a).join(", ")); kv("Appareils", devices(a).join(", ") + (a.app_version ? " · app " + a.app_version : "")); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.region ? " · " + a.region : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
+    kv("Connexion", signIn(a).join(", ")); kv("Appareils", devices(a).join(", ") + (a.app_version ? " · app " + a.app_version : "")); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.place ? " · " + a.place : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
