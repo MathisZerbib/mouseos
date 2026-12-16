@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9n10G7jfQoFjtxhpd0u2zvqXTDQu5N2lFKmkJPrpi68='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FAywyRB7fy7/hmsesh0PKa7luxhWJI+nr2zEuhJvxrg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -124,7 +124,7 @@ th[aria-sort]{color:var(--ink)}
 .sorth{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}.sorth:hover{color:var(--ink)}.sorth:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
 .sorth i{font-style:normal;color:var(--signal)}
 td.land{white-space:nowrap}td.land .sub{white-space:normal}
-.chip.wl.w-client{background:var(--ok-soft);color:var(--ok)}.chip.wl.w-tester{background:var(--signal-soft);color:var(--signal)}
+.chip.wl.w-client{background:var(--ok-soft);color:var(--ok)}.chip.wl.w-review{background:var(--signal-soft);color:var(--signal)}
 .chip.wl.w-robot,.chip.wl.w-unconfirmed{background:var(--warn-soft);color:var(--warn)}
 .offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:14px;font-size:14.5px}.offer svg{color:var(--signal);flex:none}.offer span{flex:1;min-width:180px}
 @media (max-width:720px){.offer span{flex-basis:calc(100% - 44px)}.offer #pkNo{margin-left:auto}}
@@ -489,8 +489,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     <select id="fPlan" aria-label="Formule"></select>
     <select id="fDev" aria-label="Appareil"></select>
     <select id="fCountry" aria-label="Pays"></select>
+    <select id="fAct" aria-label="Activité"></select>
     <select id="sortSel" class="phone" aria-label="Trier"></select>
     <button id="triageBtn" type="button" class="pp">Triage</button>
+    <button id="csvBtn" type="button" class="pp">Exporter</button>
     <span class="brk"></span>
     <div class="seg" role="group" aria-label="Filtrer" id="fSeg">
       <button type="button" data-f="all" aria-pressed="true">Tous</button>
@@ -787,14 +789,13 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       if (!usage) ensureUsage().then(() => { render(); if (settingsLoaded) drawState(); });
       if (!reviews) ensureReviews().then(() => { render(); if (settingsLoaded) drawState(); });
       if (!inst && !instLoading) loadInstalls();
-      if (!betaData) loadBeta().then(render, () => {}); // who is a beta tester (label Testeur)
     } catch (e) { if (e.message !== "forbidden" && e.message !== "session") toast(e.message); }
     finally { $("reload").disabled = false; $("reload").classList.remove("busy"); }
   }
 
   // ---- Main screen: the pulse (tiles) and what needs me now (À faire), from the accounts, RevenueCat and PostHog ----
   // Test accounts never count as customers: this admin account, the store review account (Pro offered for life),
-  // and anyone whose Pro comes from a sandbox / Test Store purchase. "Comptes de test" shows them in the list.
+  // and anyone whose Pro comes from a sandbox / Test Store purchase. « Qui » shows them in the list.
   const signIn = (a) => (a.providers || []).map((p) => ({ email: "Mot de passe", google: "Google", apple: "Apple" })[p] || p);
   const isTest = (r) => r.a.id === ADMIN_ID || r.a.id === REVIEW || r.s.test;
   const real = () => rows.filter((r) => !isTest(r));
@@ -921,17 +922,16 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
   // Who each account is, in one label. Only facts, no guessing: a Google robot has an address of Google's test lab;
   // « Non confirmé » signed up with an e-mail and never typed the code (a person or a bot: nothing tells them apart,
-  // and the account can do nothing); « Testeur » is in the beta list as added to the testers.
+  // and the account can do nothing); « Review » is the account Apple and Google reviewers sign in with.
   const ROBOT = /@cloudtestlabaccounts\.com$/i;
-  const WHO = { test: "Test", robot: "Robot", unconfirmed: "Non confirmé", client: "Client", tester: "Testeur", user: "Utilisateur" };
-  let testerMails = new Set();
+  const WHO = { review: "Review Apple/Google", test: "Test", robot: "Robot Google", unconfirmed: "Non confirmé", client: "Client", user: "Utilisateur" };
   function who(r) {
     const { a, s } = r;
+    if (a.id === REVIEW) return "review";
     if (isTest(r)) return "test";
     if (ROBOT.test(a.email || "")) return "robot";
     if (!a.confirmed) return "unconfirmed";
     if (s.kind !== "free") return "client";
-    if (testerMails.has((a.email || "").toLowerCase())) return "tester";
     return "user";
   }
   // To delete: Google's robots, and addresses never confirmed after a day (no code typed, so no way in). Real people
@@ -1037,12 +1037,19 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const PAGE = 20; let page = 0, sort = null; // sort: { k: column key, up: ascending }; null = by state, newest first
   const FILTERS = { all: () => true, paid: (r) => r.s.kind === "pro", trial: (r) => r.s.kind === "trial", gift: (r) => r.s.kind === "gift",
     free: (r) => r.s.kind === "free", ended: (r) => r.s.kind === "ended", suspect: (r) => !!suspect(r) };
-  // The drop-downs: what each one reads from an account. « Qui » leaves the test accounts out unless « Test » is picked.
+  // Last time the account used an app: PostHog's last event, RevenueCat's last visit or the last sign-in, the latest.
+  const lastActive = (a) => Math.max(0, ...[a.active_at, a.seen && a.last_seen_at, a.last_sign_in_at].filter(Boolean).map((t) => new Date(t).getTime()));
+  function activity(r) {
+    const t = lastActive(r.a), d = (Date.now() - t) / DAY;
+    return !t ? "Jamais ouvert" : d < 7 ? "Actif cette semaine" : d < 30 ? "Actif ce mois" : "Parti depuis +30 j";
+  }
+  // The drop-downs: what each one reads from an account. « Qui » leaves the test accounts out unless « Test » or « Review » is picked.
   const FACETS = [
     ["fWho", "Tout le monde", (r) => WHO[who(r)]],
     ["fPlan", "Toutes les formules", (r) => r.s.plan === "–" ? "Sans formule" : r.s.plan],
     ["fDev", "Tous les appareils", (r) => PLAT[r.a.platform] || r.a.platform || "Inconnu"],
     ["fCountry", "Tous les pays", (r) => land(r.a.country) || "Inconnu"],
+    ["fAct", "Toute activité", activity],
   ];
   // The columns: title, then what sorts them (a number or a text).
   const COLS = [
@@ -1050,7 +1057,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     ["state", "État", (r) => r.s.order],
     ["plan", "Formule", (r) => r.s.plan === "–" ? "~" : r.s.plan],
     ["date", "Date", (r) => r.s.at || 0],
-    ["dev", "Appareil", (r) => PLAT[r.a.platform] || r.a.platform || "~"],
+    ["seen", "Vu", (r) => lastActive(r.a)],
     ["country", "Pays", (r) => (land(r.a.country) || "~") + " " + (r.a.region || "")],
     ["created", "Inscrit", (r) => new Date(r.a.created_at).getTime()],
   ];
@@ -1060,7 +1067,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const f = COLS.find((c) => c[0] === sort.k)[2];
     return (x, y) => (sort.up ? 1 : -1) * cmp(f(x), f(y)) || new Date(y.a.created_at) - new Date(x.a.created_at);
   }
-  function setSort(k) { sort = !k ? null : sort && sort.k === k ? { k, up: !sort.up } : { k, up: k === "email" || k === "country" || k === "plan" || k === "dev" }; page = 0; render(); }
+  function setSort(k) { sort = !k ? null : sort && sort.k === k ? { k, up: !sort.up } : { k, up: k === "email" || k === "country" || k === "plan" }; page = 0; render(); }
   function drawHeads() {
     const h = $("heads"); h.textContent = "";
     for (const [k, title] of COLS) {
@@ -1075,28 +1082,56 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   }
   // One drop-down, rebuilt with the counts of the accounts the other filters leave.
   function drawFacet(id, all, key, list) {
-    const sel = $(id), keep = sel.value, n = new Map();
+    const sel = $(id), keep = sel.dataset.v || "", n = new Map();
     for (const r of list) n.set(key(r), (n.get(key(r)) || 0) + 1);
     sel.textContent = ""; sel.append(new Option(all, ""));
     for (const [v, c] of [...n].sort((x, y) => y[1] - x[1] || cmp(x[0], y[0]))) sel.append(new Option(v + " · " + c, v));
     if (keep && !n.has(keep)) sel.append(new Option(keep + " · 0", keep));
     sel.value = keep;
   }
+  const facet = (id) => $(id).dataset.v || "";
+  let listed = [];
+  // The view (state tab, drop-downs, sort) lives in the address after #, so a reload or a bookmark keeps it.
+  // The search box stays out: it holds e-mails.
+  function saveView() {
+    const p = new URLSearchParams();
+    if (filter !== "all") p.set("f", filter);
+    for (const [id] of FACETS) if (facet(id)) p.set(id, facet(id));
+    if (sort) p.set("sort", sort.k + (sort.up ? "+" : "-"));
+    history.replaceState(null, "", String(p) ? "#" + p : location.pathname + location.search);
+  }
+  function loadView() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (document.querySelector('#fSeg button[data-f="' + CSS.escape(p.get("f") || "") + '"]')) filter = p.get("f");
+    for (const [id] of FACETS) $(id).dataset.v = p.get(id) || "";
+    const v = p.get("sort") || "", k = v.slice(0, -1);
+    if (COLS.some((c) => c[0] === k)) sort = { k, up: v.endsWith("+") };
+    syncSeg();
+  }
+  // The list as filtered, every page, for a spreadsheet (« ; » and a BOM: what Excel in French opens as columns).
+  function exportCsv() {
+    const day = (t) => t ? new Date(t).toISOString().slice(0, 10) : "";
+    const cell = (v) => /[";\n]/.test(v = String(v ?? "")) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    const lines = [["E-mail", "Qui", "État", "Formule", "Date", "Appareil", "Version", "Vu le", "Activité", "Pays", "Région", "Inscrit le"]]
+      .concat(listed.map((r) => { const { a, s } = r; return [a.email, WHO[who(r)], s.state, s.plan, s.date, PLAT[a.platform] || a.platform, a.app_version, day(lastActive(a)), activity(r), land(a.country), a.region, day(a.created_at)]; }));
+    const link = el("a"); link.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map((l) => l.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    link.download = "mouseos-comptes-" + day(Date.now()) + ".csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   function syncSeg() { document.querySelectorAll("#fSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === filter))); }
   function render() {
     tiles();
-    testerMails = new Set((betaData && betaData.testers || []).filter((t) => t.added_at && !t.rejected_at).map((t) => (t.email || "").toLowerCase()));
     const susN = rows.length ? suspects().length : 0, tN = susN + (inst ? inst.go.length : 0);
     $("triageBtn").textContent = tN ? "Triage (" + tN + ")" : "Triage";
     if (!$("triagePanel").hidden) drawTriage();
-    const q = $("q").value.trim().toLowerCase(), wantTests = $("fWho").value === WHO.test;
+    const q = $("q").value.trim().toLowerCase(), wantTests = [WHO.test, WHO.review].includes(facet("fWho"));
     const found = rows.filter((r) => (wantTests || !isTest(r)) && (!q || (r.a.email || "").toLowerCase().includes(q) || r.a.id.includes(q)) && FILTERS[filter](r));
-    const pass = (r, skip) => FACETS.every(([id, , key]) => id === skip || !$(id).value || key(r) === $(id).value);
+    const pass = (r, skip) => FACETS.every(([id, , key]) => id === skip || !facet(id) || key(r) === facet(id));
     for (const [id, all, key] of FACETS) drawFacet(id, all, key, (id === "fWho" ? rows.filter((r) => (!q || (r.a.email || "").toLowerCase().includes(q)) && FILTERS[filter](r)) : found).filter((r) => pass(r, id)));
     const shown = found.filter((r) => pass(r));
     document.querySelectorAll("#fSeg button").forEach((x) => { const k = rows.filter((r) => (wantTests || !isTest(r)) && pass(r) && FILTERS[x.dataset.f](r)).length; x.textContent = x.dataset.label || (x.dataset.label = x.textContent); if (k) x.append(el("small", null, String(k))); });
     drawHeads();
-    const all = shown.sort(sorter());
+    const all = listed = shown.sort(sorter());
+    saveView();
     const pages = Math.max(1, Math.ceil(all.length / PAGE)); page = Math.min(page, pages - 1);
     const view = all.slice(page * PAGE, page * PAGE + PAGE);
     const pg = $("pager"); pg.textContent = "";
@@ -1115,7 +1150,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       const c2 = el("td"); c2.append(el("span", "pill " + s.pill, s.state));
       const c3 = el("td", s.store || s.plan !== "–" ? null : "nil"); c3.append(el("div", null, s.plan)); if (s.store) { const st = el("div", "sub", s.store); if (s.test) st.append(el("span", "chip", "test")); c3.append(st); }
       const c4 = el("td", null, s.date);
-      const c5 = el("td"); c5.append(el("div", null, PLAT[a.platform] || a.platform || "–"), el("div", "sub", a.seen ? "vu " + ago(a.last_seen_at) : a.error ? "RevenueCat sans réponse" : "pas encore vu par RevenueCat"));
+      const t = lastActive(a), c5 = el("td"); c5.append(el("div", null, ago(t)), el("div", "sub", PLAT[a.platform] || a.platform || "appareil inconnu"));
       const c6 = el("td", "land", a.country ? flag(a.country) + land(a.country) : "–"); if (a.country && a.region) c6.append(el("div", "sub", a.region));
       const c7 = el("td", "sub", fmt(a.created_at));
       tr.append(c1, c2, c3, c4, c5, c6, c7);
@@ -1134,7 +1169,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
     const kv = (l, v) => { dl.append(el("dt", null, l), el("dd", null, v || "–")); };
     kv("Inscrit le", fmt(a.created_at)); kv("Dernière connexion", ago(a.last_sign_in_at)); kv("E-mail confirmé", a.confirmed ? "Oui" : "Non");
-    kv("Connexion", signIn(a).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.region ? " · " + a.region : "") : ""); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
+    kv("Connexion", signIn(a).join(", ")); kv("Appareil", a.platform ? a.platform + (a.app_version ? " · " + a.app_version : "") : ""); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.region ? " · " + a.region : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
@@ -1335,7 +1370,9 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 
   document.querySelectorAll("#fSeg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; page = 0; syncSeg(); render(); });
   $("q").addEventListener("input", () => { page = 0; render(); });
-  for (const [id] of FACETS) $(id).addEventListener("change", () => { page = 0; render(); });
+  for (const [id] of FACETS) $(id).addEventListener("change", (e) => { e.target.dataset.v = e.target.value; page = 0; render(); });
+  $("csvBtn").onclick = exportCsv;
+  loadView();
   $("sortSel").addEventListener("change", (e) => { const v = e.target.value; sort = v ? { k: v.slice(0, -1), up: v.endsWith("+") } : null; page = 0; render(); });
   $("triageBtn").onclick = openTriage;
   $("triageAll").onclick = () => { for (const { r } of suspects()) triagePick.add(r.a.id); for (const o of inst ? inst.go : []) instPick.add(o.id); drawTriage(); };
