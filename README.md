@@ -37,7 +37,7 @@
 | Computer | Phone | TV |
 |---|---|---|
 | **Mac** · macOS 11+, Apple silicon · [.dmg](https://github.com/MathisZerbib/mouseos/releases) | **Android** 8+ · [Google Play](https://mouseos.app/#beta) | **Samsung** |
-| **Windows** · 10 & 11 · [.msi](https://github.com/MathisZerbib/mouseos/releases/latest) | **iPhone** · coming soon | **LG** |
+| **Windows** · 10 & 11 · [.msi](https://github.com/MathisZerbib/mouseos/releases/latest) | **iPhone** · [App Store](https://apps.apple.com/app/id6835534385) | **LG** |
 | **Linux** · x86_64 & arm64 · [.deb / .rpm](https://github.com/MathisZerbib/mouseos/releases/latest) | | **Google TV** |
 
 On a Mac with [Homebrew](https://brew.sh):
