@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KhP4wntqWM9MnATJpu9ERv4LheUDknUjRw3rPj9UPHU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3QolnXCfrKtjoJmJGCA+ydiuWTekcGRV5uE97tjXITY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -87,7 +87,7 @@ input,textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;
 .err{color:var(--bad);font-size:14px;min-height:1em}
 /* app */
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
-.who{color:var(--soft);font-size:13px;display:flex;gap:10px;align-items:center}
+.who{color:var(--soft);font-size:13px;display:flex;gap:10px;align-items:center}.asof{font-size:12px;color:var(--soft);white-space:nowrap}.asof:empty{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -469,7 +469,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 <main id="app" class="wrap" hidden>
   <header>
     <div class="logo">MouseOS <span>Admin</span></div>
-    <div class="who"><span id="me"></span><button id="reload" type="button" class="ib" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Actualiser</span></button><button id="out" type="button" class="ib" aria-label="Déconnexion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span>Déconnexion</span></button></div>
+    <div class="who"><span id="me"></span><small id="asof" class="asof" aria-live="polite"></small><button id="reload" type="button" class="ib" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Actualiser</span></button><button id="out" type="button" class="ib" aria-label="Déconnexion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span>Déconnexion</span></button></div>
   </header>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabSubs" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Abonnés</span></button>
@@ -745,13 +745,28 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     return j;
   }
   // A read asked once and kept until Actualiser: asking again, even before the answer lands, shares the same request.
-  const asked = new Map();
+  // The slow ones (accounts, PostHog) come back at once from the function's last copy (cached_at): a copy over 5 min old
+  // is shown, read again behind, then redrawn. Actualiser reads everything fresh.
+  const asked = new Map(), copies = new Map(), OLD = 5 * 60e3;
+  let fresh = new Set();
   function ask(action, extra = {}) {
     const k = action + JSON.stringify(extra);
-    if (!asked.has(k)) asked.set(k, api(action, extra).catch((e) => { asked.delete(k); throw e; }));
+    if (!asked.has(k)) asked.set(k, api(action, fresh.delete(action) ? { ...extra, fresh: true } : extra).then((r) => {
+      kept(k, r);
+      if (r.cached_at && Date.now() - Date.parse(r.cached_at) > OLD) api(action, { ...extra, fresh: true }).then((n) => { asked.set(k, Promise.resolve(n)); kept(k, n); redraw(); }, () => {});
+      return r;
+    }, (e) => { asked.delete(k); throw e; }));
     return asked.get(k);
   }
-  const forget = (...actions) => { for (const k of asked.keys()) if (actions.includes(k.slice(0, k.indexOf("{")))) asked.delete(k); };
+  // « chiffres il y a 12 min » next to Actualiser while an old copy is on screen
+  function kept(k, r) {
+    if (!r.cached_at) return;
+    copies.set(k, Date.parse(r.cached_at));
+    const oldest = Math.min(...copies.values());
+    $("asof").textContent = Date.now() - oldest > 60e3 ? "chiffres " + ago(oldest) : "";
+  }
+  function redraw() { pulse = usage = null; load(); if (!$("usage").hidden) loadUsage(); }
+  const forget = (...actions) => { for (const k of asked.keys()) if (actions.includes(k.slice(0, k.indexOf("{")))) { asked.delete(k); copies.delete(k); } };
 
   function toast(t) { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 2600); }
   function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; loginButtons(); }
@@ -764,7 +779,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   });
   $("out").onclick = async () => { try { await fetch(SB + "/auth/v1/logout?scope=local", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access } }); } catch (_) {} signOut(); };
   // Actualiser: everything again (accounts, PostHog, RevenueCat-only installs), redrawn where it is shown
-  $("reload").onclick = () => { asked.clear(); pulse = usage = inst = betaData = reviews = null; usageDrawn = false; load(); if (!$("reviews").hidden) loadReviews(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
+  $("reload").onclick = () => { asked.clear(); copies.clear(); fresh = new Set(["overview", "pulse", "usage"]); pulse = usage = inst = betaData = reviews = null; usageDrawn = false; load(); if (!$("reviews").hidden) loadReviews(); if (!$("usage").hidden) loadUsage(); if (!$("settings").hidden) settingsLoad(); if (!$("beta").hidden) loadBeta().catch(() => {}); };
 
   // ---- reading RevenueCat's data ----
   const fmt = (s) => { if (s == null || s === "") return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
@@ -821,7 +836,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     $("reload").disabled = true; $("reload").classList.add("busy");
     if (!data) { SKEL.tiles($("tiles"), 6); SKEL.lines($("sales"), 1); SKEL.lines($("salesList"), 3); SKEL.chart($("signups")); SKEL.rows($("rows"), 7, 8); }
     try {
-      data = await api("overview");
+      data = await ask("overview");
       rows = data.accounts.map((a) => ({ a, s: status(a) }));
       const rcErr = data.revenuecat_error ? String(data.revenuecat_error) : "";
       const hint = /_(401|403)/.test(rcErr) ? " La clé REVENUECAT_SECRET_KEY de Supabase est refusée : recrée une clé secrète v2 dans RevenueCat (Project settings → API keys) avec « Customer information » en lecture et écriture et « Charts & metrics » en lecture, puis colle-la dans Supabase (Edge Functions → Secrets)." : "";
@@ -1075,7 +1090,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       // the result stays on screen, read back from RevenueCat and Supabase, not just a toast that disappears
       triagePick = new Set(); box.hidden = true; box.textContent = ""; $("triageDelete").hidden = false;
       const out = $("triageResult"); out.hidden = false; out.className = "sub tres" + (bad.length ? " bad" : ""); out.textContent = parts.concat(bad).join(" · ") || "Rien n'a été supprimé.";
-      forget("rc_orphans"); await Promise.all([load(), loadInstalls()]);
+      forget("rc_orphans", "overview"); await Promise.all([load(), loadInstalls()]);
       if (!$("triagePanel").hidden) drawTriage();
     });
     row.append(no, yes); box.append(row); yes.focus();
@@ -1252,7 +1267,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
         try {
           const r = await api("grant", { user_id: a.id, days, notify: nc.checked });
           toast("Pro offert : " + l + (({ sent: " · e-mail envoyé", no_key: " · e-mail non envoyé (clé Resend absente)" })[r.mail] ?? (r.mail ? " · e-mail non envoyé" : "")));
-          await load(); reopen(a.id);
+          forget("overview"); await load(); reopen(a.id);
         } catch (e) { toast(e.message); b.disabled = false; }
       };
       gr.append(b);
@@ -1260,7 +1275,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     g.append(gr, nt);
     if (a.error) g.append(el("div", "sub", "RevenueCat n'a pas répondu pour ce compte (" + a.error + ")."));
     else if (!a.seen) g.append(el("div", "sub", "Pas encore vu par RevenueCat : le Pro s'activera à la prochaine ouverture de l'app."));
-    if (s.kind === "gift") { const rv = el("button", "danger", "Retirer le Pro offert"); rv.type = "button"; rv.onclick = async () => { rv.disabled = true; try { await api("revoke", { user_id: a.id }); toast("Pro offert retiré"); await load(); reopen(a.id); } catch (e) { toast(e.message); rv.disabled = false; } }; g.append(rv); }
+    if (s.kind === "gift") { const rv = el("button", "danger", "Retirer le Pro offert"); rv.type = "button"; rv.onclick = async () => { rv.disabled = true; try { await api("revoke", { user_id: a.id }); toast("Pro offert retiré"); forget("overview"); await load(); reopen(a.id); } catch (e) { toast(e.message); rv.disabled = false; } }; g.append(rv); }
     d.append(g);
 
     const l = el("div", "box"); l.append(el("h3", null, "Ouvrir ailleurs")); const lr = el("div", "row");
@@ -1280,7 +1295,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const no = btn("pp", "Annuler", () => { sure.hidden = true; ask1.hidden = false; });
     const yes = btn("solid-bad pp", "Oui, supprimer", async () => {
       yes.disabled = no.disabled = true;
-      try { await api("delete", { user_id: a.id, confirm_email: a.email }); toast("Compte supprimé"); $("drawer").hidden = true; await load(); } catch (e) { toast(e.message); yes.disabled = no.disabled = false; }
+      try { await api("delete", { user_id: a.id, confirm_email: a.email }); toast("Compte supprimé"); $("drawer").hidden = true; forget("overview"); await load(); } catch (e) { toast(e.message); yes.disabled = no.disabled = false; }
     });
     const yr = el("div", "row"); yr.append(no, yes);
     sure.append(el("div", "sub", "Définitif : le compte et ses données RevenueCat." + (live.length ? " L'abonnement n'est pas annulé, la personne doit le résilier dans le store." : "")), yr);
