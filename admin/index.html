@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TrXCRCyxtSqtMghE349qCPHbxaYdnMNHcgVCNk3PiKk='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v64sBQSa5MBCfmHRH8H7YR+cgfdEYgIV7LOmDzaDLzg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -511,7 +511,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       <div class="money" id="sales"></div>
       <div class="salelist" id="salesList"></div>
       <details class="more"><summary>Dans l'app : de l'écran Pro à l'achat</summary>
-        <div class="funnel" id="funnel"></div><div class="note">Appareils, 30 jours (PostHog). Compte aussi les achats de test : la vérité, ce sont les ventes au-dessus.</div>
+        <div class="funnel" id="funnel"></div><div class="note">Écran et achat lancé : appareils, 30 jours (PostHog). Payé ou essai : RevenueCat, sans les achats de test.</div>
         <div class="grid2 mini"><div><h3>Par formule</h3><div class="hb" id="salesPlans"></div></div><div><h3>Ce qui ouvre l'écran Pro</h3><div class="hb" id="salesWhy"></div></div></div>
       </details></div>
     <div class="panel"><div class="ph"><h2>Nouveaux comptes, 30 jours</h2></div><div id="signups"></div><div class="legend" id="signupsLegend"></div><div class="note" id="signupsNote"></div></div>
@@ -916,11 +916,12 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     // the app's own path to a purchase (PostHog), folded away
     const f = $("funnel"); f.textContent = ""; $("salesPlans").textContent = ""; $("salesWhy").textContent = "";
     if (!pulse || !pulse.posthog) { if (pulse) f.append(el("span", "sub", "PostHog n'est pas branché.")); else SKEL.bars(f, 3); return; }
-    const [seen, started, bought] = ok(pulse.sales)[0] || [0, 0, 0];
-    funnel(f, [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Achat confirmé", bought]]);
+    // the last step comes from RevenueCat: the app can't tell a store test purchase (TestFlight, App Review, Play testers) from a real one
+    const [seen, started] = ok(pulse.sales)[0] || [0, 0], paid = [...L.sold, ...L.trials];
+    funnel(f, [["Écran Pro ouvert", seen], ["Achat lancé", started], ["Payé ou essai", paid.length]]);
     const pl = ok(pulse.plans).filter(([x]) => x && x !== "null");
     if (!pl.length) $("salesPlans").append(el("span", "sub", "Aucun achat lancé."));
-    for (const [x, st, b] of pl) { const t = el("div", "track"), fl = el("div", "fill"); fl.style.width = (st ? 100 * b / st : 0) + "%"; t.append(fl); $("salesPlans").append(el("span", null, PLANS[x] || x), t, el("b", null, b + " / " + st)); }
+    for (const [x, st] of pl) { const b = paid.filter((l) => l.plan === (PLANS[x] || x)).length; const t = el("div", "track"), fl = el("div", "fill"); fl.style.width = (st ? 100 * b / st : 0) + "%"; t.append(fl); $("salesPlans").append(el("span", null, PLANS[x] || x), t, el("b", null, b + " / " + st)); }
     bars($("salesWhy"), ok(pulse.why).filter(([w]) => w && w !== "null").map(([w, u]) => [WHY[w] || w, u]));
   }
   // Nouveaux comptes: one bar a day by how they signed up, and how many of them got a computer linked
