@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kHQHwnLPVLdu4NE7667UaDHh7FMH7a7PdIE7JgXQc8E='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+RaQ7cnuc51QzD1S2qsYpFDAbMBXJTUrkrrY01Rsimw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -135,7 +135,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
 .dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .box h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv dt{color:var(--soft)}.kv dd{margin:0;text-align:right;word-break:break-all}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv dt{color:var(--soft)}.kv dd{margin:0;text-align:right;min-width:0;overflow-wrap:break-word}
 .hist{display:flex;flex-direction:column;gap:8px;font-size:14px}.hist div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .tabs{display:flex;gap:3px;background:var(--chip);padding:3px;border-radius:11px;margin-bottom:18px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -299,7 +299,7 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .triage .reasons{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .triage .reason{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,90,20,.08);color:#a33800;border:1px solid rgba(255,90,20,.18)}
 .chip.warn{background:rgba(255,90,20,.08);color:#a33800;border-color:rgba(255,90,20,.18)}
-.triage .confirm{margin-top:12px;padding:14px;border-radius:14px;background:var(--signal-soft);border:1px solid rgba(255,90,20,.18)}
+.triage .confirm,.box .confirm{margin-top:12px;padding:14px;border-radius:14px;background:var(--signal-soft);border:1px solid rgba(255,90,20,.18)}.box .confirm .row{margin-top:10px}
 .triage .confirm input{margin-top:8px;max-width:320px}
 .triage .tres{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ok-soft);color:var(--ink);font-size:14px}.triage .tres.bad{background:var(--bad-soft)}
 /* Bêta: the sign-ups of beta.mouseos.app */
@@ -328,6 +328,10 @@ button.solid-bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .rev .send{display:flex;gap:10px;align-items:center;justify-content:flex-end}
 /* Dans l'app: one account's recent trouble */
 .tl{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.tl div{display:flex;justify-content:space-between;gap:8px}.tl .bad b{color:var(--bad)}
+.app h4{margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.app .prob{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bad-soft);font-size:14px;margin-bottom:6px}.app .prob b{color:var(--bad);font-weight:600}.app .prob .sub{white-space:nowrap}
+.app .done{display:flex;flex-wrap:wrap;gap:6px}.app .done span{padding:5px 10px;border-radius:999px;background:var(--chip);font-size:13px}.app .done span::before{content:"✓ ";color:var(--ok);font-weight:700}
+.app details.more{margin-top:14px}.app .tl h5{margin:12px 0 4px;font-size:12px;font-weight:600;color:var(--soft)}.app .tl h5::first-letter{text-transform:uppercase}.app .tl .sub{font-variant-numeric:tabular-nums}
 .mailf{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
 /* Responsive. Icons: thin strokes, like the app. */
 .ib svg,.tabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1212,9 +1216,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const st = el("div"); st.append(el("span", "pill " + s.pill, s.state)); d.append(st);
 
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
-    const kv = (l, v) => { dl.append(el("dt", null, l), el("dd", null, v || "–")); };
-    kv("Inscrit le", fmt(a.created_at)); kv("Dernière connexion", ago(a.last_sign_in_at)); kv("E-mail confirmé", a.confirmed ? "Oui" : "Non");
-    kv("Connexion", signIn(a).join(", ")); kv("Appareils", devices(a).join(", ") + (a.app_version ? " · app " + a.app_version : "")); kv("Pays", a.country ? flag(a.country) + land(a.country) + (a.place ? " · " + a.place : "") : ""); kv("Dernière activité", ago(lastActive(a)) + " · " + activity(r)); kv("Vu par RevenueCat", a.seen ? ago(a.last_seen_at) : "jamais");
+    // only what is known, each fact once (devices and versions are in « Dans l'app »)
+    const kv = (l, v) => { if (v) dl.append(el("dt", null, l), el("dd", null, v)); };
+    kv("Dernière activité", lastActive(a) ? ago(lastActive(a)) : "jamais"); kv("Inscrit le", fmt(a.created_at)); kv("Connexion", signIn(a).join(", "));
+    kv("Lieu", a.country ? flag(a.country) + [land(a.country), a.place].filter(Boolean).join(" · ") : ""); kv("E-mail", a.confirmed ? "" : "pas confirmé");
     k.append(dl); d.append(k);
 
     // Dans l'app: this account's devices and what went wrong lately (PostHog events tagged with its id), for support
@@ -1252,7 +1257,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     }
     g.append(gr, nt);
     if (a.error) g.append(el("div", "sub", "RevenueCat n'a pas répondu pour ce compte (" + a.error + ")."));
-    else if (!a.seen) g.append(el("div", "sub", "RevenueCat ne connaît pas encore ce compte (app jamais ouverte, ou version sans abonnement comme 2.19.0). Le Pro offert l'attendra : il s'active dès qu'elle ouvre une version récente avec ce compte."));
+    else if (!a.seen) g.append(el("div", "sub", "Pas encore vu par RevenueCat : le Pro s'activera à la prochaine ouverture de l'app."));
     if (s.kind === "gift") { const rv = el("button", "danger", "Retirer le Pro offert"); rv.type = "button"; rv.onclick = async () => { rv.disabled = true; try { await api("revoke", { user_id: a.id }); toast("Pro offert retiré"); await load(); reopen(a.id); } catch (e) { toast(e.message); rv.disabled = false; } }; g.append(rv); }
     d.append(g);
 
@@ -1267,12 +1272,17 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (a.id === REVIEW) { z.append(el("div", "sub", "Compte de test de Google et Apple : il ne se supprime pas.")); d.append(z); $("drawer").hidden = false; close.focus(); return; }
     const live = (a.subscriptions || []).filter((x) => x.gives_access && x.environment !== "sandbox" && x.auto_renewal_status !== "will_not_renew");
     if (live.length) { const w = el("div", "pill p-bad", "Abonnement en cours chez " + (STORE[live[0].store] || live[0].store) + " : il continuera d'être prélevé"); w.style.whiteSpace = "normal"; z.append(w); }
-    z.append(el("div", "sub", "Supprime le compte et ses données RevenueCat. Définitif. Un abonnement en cours n'est pas annulé : la personne doit le résilier dans Google Play ou l'App Store. Tape l'e-mail pour confirmer."));
-    const ci = el("input"); ci.type = "email"; ci.id = "confirmDel"; ci.placeholder = a.email || ""; ci.autocomplete = "off";
-    const del = el("button", "danger", "Supprimer définitivement"); del.type = "button"; del.disabled = true;
-    ci.oninput = () => del.disabled = ci.value.trim() !== a.email;
-    del.onclick = async () => { del.disabled = true; try { await api("delete", { user_id: a.id, confirm_email: ci.value.trim() }); toast("Compte supprimé"); $("drawer").hidden = true; await load(); } catch (e) { toast(e.message); del.disabled = false; } };
-    z.append(ci, del); d.append(z);
+    // two clicks, no typing: the server still checks the e-mail belongs to this account
+    const ask1 = btn("danger", "Supprimer le compte…", () => { ask1.hidden = true; sure.hidden = false; no.focus(); });
+    const sure = el("div", "confirm"); sure.hidden = true;
+    const no = btn("pp", "Annuler", () => { sure.hidden = true; ask1.hidden = false; });
+    const yes = btn("solid-bad pp", "Oui, supprimer", async () => {
+      yes.disabled = no.disabled = true;
+      try { await api("delete", { user_id: a.id, confirm_email: a.email }); toast("Compte supprimé"); $("drawer").hidden = true; await load(); } catch (e) { toast(e.message); yes.disabled = no.disabled = false; }
+    });
+    const yr = el("div", "row"); yr.append(no, yes);
+    sure.append(el("div", "sub", "Définitif : le compte et ses données RevenueCat." + (live.length ? " L'abonnement n'est pas annulé, la personne doit le résilier dans le store." : "")), yr);
+    z.append(ask1, sure); d.append(z);
     $("drawer").hidden = false; close.focus();
   }
   // What the app tells about one account: each platform it was used on, then its recent events, trouble in red.
@@ -1283,19 +1293,47 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     $exception: "Plantage ou erreur", stats_off: "Statistiques coupées", server_spare_port: "Port de secours" };
   const REASON = { failed: "erreur du store", declined: "paiement refusé", network: "pas de réseau", no_answer: "pas de réponse", dropped: "coupée", refused: "refusée" };
   const BAD = new Set(["computer_not_found", "computer_link_failed", "computer_link_lost", "tv_link_failed", "purchase_failed", "$exception"]);
+  // Events that say nothing on their own (opened, permission re-read, waiting): only in the full log.
+  const QUIET_EV = new Set(["app_opened", "control_permission", "computer_waiting_approval", "paywall_closed", "stats_off", "server_spare_port"]);
+  const said = (dt) => dt && dt !== "null" ? REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
+  // One account in the app, in three reads: its devices, what went wrong (each problem once, with how often), what it did.
   function inApp(box, p) {
-    box.lastChild.remove();
+    box.lastChild.remove(); box.classList.add("app");
     if (!p.posthog) { box.append(el("div", "sub", "PostHog n'est pas branché.")); return; }
     const dev = ok(p.devices), rec = ok(p.recent);
     if (!dev.length && !rec.length) { box.append(el("div", "sub", "Rien depuis 30 jours : app pas ouverte avec ce compte, statistiques coupées, ou version d'avant les statistiques.")); return; }
     const dl = el("dl", "kv");
-    for (const [pl, v, , lang, pcs, t1] of dev) dl.append(el("dt", null, (PLAT[pl] || pl) + " " + (v || "")), el("dd", null, [lang && lang !== "null" ? lang : "", pcs && pcs !== "null" ? plural(Number(pcs), "ordinateur connu", "ordinateurs connus") : "", "vu " + when(t1)].filter(Boolean).join(" · ")));
+    for (const [pl, v, , , pcs, t1] of dev) dl.append(el("dt", null, (PLAT[pl] || pl) + " " + (v || "")), el("dd", null, [pcs && pcs !== "null" ? plural(Number(pcs), "ordinateur", "ordinateurs") : "", stamp(t1)].filter(Boolean).join(" · ")));
     box.append(dl);
-    const bad = rec.filter(([e]) => BAD.has(e)).length;
-    if (bad) box.append(el("div", "pill p-bad", plural(bad, "problème", "problèmes") + " dans les " + rec.length + " derniers événements"));
-    const tl = el("div", "tl");
-    for (const [e, t, , , dt] of rec) { const r = el("div", BAD.has(e) ? "bad" : ""); const l = el("span"); l.append(el("b", null, EV[e] || e)); if (dt && dt !== "null") l.append(document.createTextNode(" · " + (REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt))); r.append(l, el("span", "sub", when(t))); tl.append(r); }
-    box.append(tl);
+    const probs = new Map();
+    for (const [e, t, , , dt] of rec) if (BAD.has(e)) { const k = e + "|" + dt, x = probs.get(k); x ? (x.n++, x.t0 = t) : probs.set(k, { e, dt, t, t0: t, n: 1 }); }
+    if (probs.size) {
+      box.append(el("h4", null, "À regarder"));
+      for (const { e, dt, t, t0, n } of probs.values()) {
+        const r = el("div", "prob"), l = el("span"); l.append(el("b", null, EV[e] || e));
+        if (said(dt)) l.append(document.createTextNode(" · " + said(dt)));
+        if (n > 1) l.append(document.createTextNode(" · " + n + " fois"));
+        r.append(l, el("span", "sub", n > 1 ? stamp(t0) + " → " + stamp(t) : stamp(t))); box.append(r);
+      }
+    }
+    const did = [], used = [];
+    for (const [e, , , , dt] of [...rec].reverse()) {
+      if (BAD.has(e) || QUIET_EV.has(e)) continue;
+      if (e === "feature_used") { if (said(dt) && !used.includes(said(dt))) used.push(said(dt)); continue; }
+      const t = EV[e] || e; if (!did.includes(t)) did.push(t);
+    }
+    if (used.length) did.push("A utilisé : " + used.join(", "));
+    if (did.length) { const d = el("div", "done"); for (const t of did) d.append(el("span", null, t)); box.append(el("h4", null, "Ce qui a marché"), d); }
+    const all = el("details", "more"), tl = el("div", "tl");
+    all.append(el("summary", null, "Tout le journal · " + plural(rec.length, "événement", "événements")));
+    let day = "";
+    for (const [e, t, , , dt] of rec) {
+      const d = utc(t), dd = d && !isNaN(d) ? dayOf(d) : "";
+      if (dd !== day) { day = dd; tl.append(el("h5", null, dd || "date inconnue")); }
+      const r = el("div", BAD.has(e) ? "bad" : ""), l = el("span"); l.append(el("b", null, EV[e] || e)); if (said(dt)) l.append(document.createTextNode(" · " + said(dt)));
+      r.append(l, el("span", "sub", dd ? hm(d) : "")); tl.append(r);
+    }
+    all.append(tl); box.append(all);
   }
 
   // ---- Avis: Google Play reviews of the last 7 days, answered from here ----
@@ -1608,6 +1646,10 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const HINT = { "UnsupportedOperationException|linux": "Barre système absente sur ce bureau Linux", "BindException|linux": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|macos": "Port déjà pris : MouseOS ouvert deux fois ?", "BindException|windows": "Port déjà pris : MouseOS ouvert deux fois ?", "HeadlessException|linux": "Lancée sans écran (session sans affichage)", "AssertionError|linux": "Réseau : interface introuvable" };
   const utc = (x) => x ? new Date(String(x).replace(" ", "T") + (/[zZ+]/.test(String(x).slice(19)) ? "" : "Z")) : null;
   const when = (x) => { const d = utc(x); return d && !isNaN(d) ? ago(d.toISOString()) : "–"; };
+  // exact local day and time: « aujourd'hui 23:42 », « hier 08:05 », « 12 déc. 14:30 »
+  const dayOf = (d) => { const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / DAY); return n === 0 ? "aujourd'hui" : n === 1 ? "hier" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" }); };
+  const hm = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const stamp = (x) => { const d = utc(x); return d && !isNaN(d) ? dayOf(d) + " " + hm(d) : "–"; };
   const arr = (x) => { if (Array.isArray(x)) return x; try { const v = JSON.parse(x); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
   const plats = (ps) => ps.map((p) => PLAT[p] || p).join(", ");
   const durS = (sec) => sec == null || isNaN(sec) ? "" : sec < 60 ? Math.round(sec) + " s" : sec < 3600 ? Math.round(sec / 60) + " min" : Math.round(sec / 3600) + " h";
