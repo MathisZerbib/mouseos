@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3QolnXCfrKtjoJmJGCA+ydiuWTekcGRV5uE97tjXITY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0k5oSiR43kFIpJdymbc9NQKXDHvVH116ayVXAwvbij4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -1640,7 +1640,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const TLAB = { $exception: "Plantages et erreurs", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée", computer_link_lost: "Connexion perdue", purchase_failed: "Achat échoué", purchase_cancelled: "Achat annulé" };
   // the app's screens, by the Kotlin file the crash came from
   const SCREEN = { WelcomeScene: "Écran d'accueil (1er lancement)", Onboarding: "Premier lancement", SlidesScreen: "Présentation", PadScreen: "Pavé tactile", ScreenView: "Vue de l'écran", Settings: "Réglages", TvScreen: "Télé", App: "App", AndroidThrows: "Lancer (photo ou fichier)" };
-  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", AssertionError: "Vérification interne ratée", BindException: "Port déjà utilisé", "RemoteServiceException$ForegroundServiceDidNotStartInTimeException": "Service démarré trop tard" })[n] || n || "Erreur"; };
+  const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", AWTError: "Écran refusé", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", AssertionError: "Vérification interne ratée", BindException: "Port déjà utilisé", "RemoteServiceException$ForegroundServiceDidNotStartInTimeException": "Service démarré trop tard" })[n] || n || "Erreur"; };
   const vcmp = (a, b) => { const x = String(a).split(/[.-]/).map(Number), y = String(b).split(/[.-]/).map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
   // Problems fixed in the code, and the version that carries the fix. Whoever fixes a crash adds its line here (same PR):
   // type = exception class (short name), then any of top (where it broke, start of the function), msg (part of the message),
@@ -1654,6 +1654,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     { type: "RemoteServiceException$ForegroundServiceDidNotStartInTimeException", in: "2.26.0", why: "PR 420", what: "Service de connexion lancé trop tard" },
     { type: "RuntimeException", msg: "ShareActivity", in: "2.26.0", why: "PR 420", what: "Partage vers MouseOS" },
     { type: "HeadlessException", p: "linux", in: "2.27.0", why: "KAN-21", what: "Lancée sans écran : explique quoi faire au lieu de planter" },
+    { type: "AWTError", p: "linux", msg: "X11 window server", in: "2.29.0", why: "PR 499", what: "Écran qui refuse MouseOS (sudo, autre utilisateur) : explique quoi faire au lieu de planter" },
     { type: "AssertionError", msg: "setsockopt failed", in: "2.27.0", why: "PR 454", what: "Réseau perdu (Wi-Fi coupé, veille) : la recherche mDNS se relance au lieu de planter" },
     // a JDK bug when the Linux panel restarts: the app goes on; from "in" it is sent as an error (handled), never fixed for good
     { type: "UnsupportedOperationException", p: "linux", in: "2.26.0", why: "PR 422", harmless: "Bug de Java quand le panneau Linux redémarre : l'app continue" },
