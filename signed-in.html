@@ -105,7 +105,7 @@ header{text-align:center}
 .hint{font-size:14px;color:var(--soft)}
 .hint b{color:var(--ink);font-weight:650}
 .stay .chip:not(.pill)>span{animation:nudge .6s ease-in-out 2}
-.stay .hint{color:var(--ink)}
+.stay .hint{display:none}
 @keyframes turn{from{transform:rotateY(-205deg) rotateX(12deg) scale(.7)}to{transform:rotateY(-34deg) rotateX(8deg)}}
 @keyframes sway{from{transform:rotateY(-34deg) rotateX(8deg)}to{transform:rotateY(-12deg) rotateX(3deg)}}
 @keyframes shake{0%,100%{transform:rotateY(-34deg) rotateX(8deg)}20%{transform:rotateY(-34deg) rotateX(8deg) rotateZ(-7deg)}45%{transform:rotateY(-34deg) rotateX(8deg) rotateZ(6deg)}70%{transform:rotateY(-34deg) rotateX(8deg) rotateZ(-3deg)}}
@@ -159,14 +159,14 @@ a:focus-visible,.btn:focus-visible{outline:2px solid #ff9447;outline-offset:3px}
    ?s=ok|cancel|fail&lang=fr&os=mac (composeApp/src/desktopMain/kotlin/remote/LoopbackSignIn.kt). */
 (function(){
 var W={
-en:["You're signed in","All set, head back to MouseOS.","Sign-in cancelled","Head back to MouseOS to try again.","Sign-in didn't work","Head back to MouseOS and try again.","to close this tab","Close this tab"],
-fr:["Vous êtes connecté","Tout est prêt, revenez sur MouseOS.","Connexion annulée","Revenez sur MouseOS pour réessayer.","La connexion a échoué","Revenez sur MouseOS et réessayez.","pour fermer cet onglet","Fermer cet onglet"],
-de:["Sie sind angemeldet","Alles bereit, kehren Sie zu MouseOS zurück.","Anmeldung abgebrochen","Kehren Sie zu MouseOS zurück, um es erneut zu versuchen.","Anmeldung fehlgeschlagen","Kehren Sie zu MouseOS zurück und versuchen Sie es erneut.","um diesen Tab zu schließen","Tab schließen"],
-es:["Has iniciado sesión","Todo listo, vuelve a MouseOS.","Inicio de sesión cancelado","Vuelve a MouseOS para intentarlo de nuevo.","No se pudo iniciar sesión","Vuelve a MouseOS e inténtalo de nuevo.","para cerrar esta pestaña","Cerrar esta pestaña"],
-it:["Accesso effettuato","Tutto pronto, torna su MouseOS.","Accesso annullato","Torna su MouseOS per riprovare.","Accesso non riuscito","Torna su MouseOS e riprova.","per chiudere questa scheda","Chiudi questa scheda"],
-pt:["Você entrou","Tudo pronto, volte para o MouseOS.","Login cancelado","Volte para o MouseOS para tentar de novo.","Não foi possível entrar","Volte para o MouseOS e tente de novo.","para fechar esta aba","Fechar esta aba"],
-ja:["ログインしました","準備完了です。MouseOS に戻ってください。","ログインがキャンセルされました","MouseOS に戻って、もう一度お試しください。","ログインできませんでした","MouseOS に戻って、もう一度お試しください。","でこのタブを閉じます","このタブを閉じる"],
-zh:["登录成功","一切就绪，请返回 MouseOS。","登录已取消","请返回 MouseOS 重试。","登录失败","请返回 MouseOS 再试一次。","也可关闭此标签页","关闭此标签页"]};
+en:["You're signed in","All set, head back to MouseOS.","Sign-in cancelled","Head back to MouseOS to try again.","Sign-in didn't work","Head back to MouseOS and try again.","to close this tab","Close this tab","Press {k}"],
+fr:["Vous êtes connecté","Tout est prêt, revenez sur MouseOS.","Connexion annulée","Revenez sur MouseOS pour réessayer.","La connexion a échoué","Revenez sur MouseOS et réessayez.","pour fermer cet onglet","Fermer cet onglet","Appuyez sur {k}"],
+de:["Sie sind angemeldet","Alles bereit, kehren Sie zu MouseOS zurück.","Anmeldung abgebrochen","Kehren Sie zu MouseOS zurück, um es erneut zu versuchen.","Anmeldung fehlgeschlagen","Kehren Sie zu MouseOS zurück und versuchen Sie es erneut.","um diesen Tab zu schließen","Tab schließen","Drücken Sie {k}"],
+es:["Has iniciado sesión","Todo listo, vuelve a MouseOS.","Inicio de sesión cancelado","Vuelve a MouseOS para intentarlo de nuevo.","No se pudo iniciar sesión","Vuelve a MouseOS e inténtalo de nuevo.","para cerrar esta pestaña","Cerrar esta pestaña","Pulsa {k}"],
+it:["Accesso effettuato","Tutto pronto, torna su MouseOS.","Accesso annullato","Torna su MouseOS per riprovare.","Accesso non riuscito","Torna su MouseOS e riprova.","per chiudere questa scheda","Chiudi questa scheda","Premi {k}"],
+pt:["Você entrou","Tudo pronto, volte para o MouseOS.","Login cancelado","Volte para o MouseOS para tentar de novo.","Não foi possível entrar","Volte para o MouseOS e tente de novo.","para fechar esta aba","Fechar esta aba","Pressione {k}"],
+ja:["ログインしました","準備完了です。MouseOS に戻ってください。","ログインがキャンセルされました","MouseOS に戻って、もう一度お試しください。","ログインできませんでした","MouseOS に戻って、もう一度お試しください。","でこのタブを閉じます","このタブを閉じる","{k} を押してください"],
+zh:["登录成功","一切就绪，请返回 MouseOS。","登录已取消","请返回 MouseOS 重试。","登录失败","请返回 MouseOS 再试一次。","也可关闭此标签页","关闭此标签页","请按 {k}"]};
 var P={en:["Signed in","Cancelled","Failed"],fr:["Connecté","Annulé","Échec"],de:["Angemeldet","Abgebrochen","Fehlgeschlagen"],es:["Conectado","Cancelado","Error"],
 it:["Connesso","Annullato","Errore"],pt:["Conectado","Cancelado","Erro"],ja:["ログイン済み","キャンセル","失敗"],zh:["已登录","已取消","失败"]};
 var q=new URLSearchParams(location.search),s=q.get("s")||"ok";
@@ -176,11 +176,21 @@ document.documentElement.lang=lang;document.documentElement.className=i?"bad":"o
 $("title").textContent=w[i];$("text").textContent=w[i+1];$("close").textContent=w[6];$("btn-t").textContent=w[7];$("pill").textContent=P[lang][i/2];document.title=w[i]+" · MouseOS";
 if(i)$("icon").setAttribute("d","M12 5v9M12 19v.5");
 var mac=(q.get("os")||"")==="mac"||(!q.get("os")&&/Mac/.test(navigator.platform));
-if(mac){$("k1").textContent="⌘";$("keys").textContent="⌘ W"}
+var keys=mac?"⌘ W":"Ctrl W";
+if(mac){$("k1").textContent="⌘";$("keys").textContent=keys}
 /* the one-time code never stays in the address bar or the history */
 if(history.replaceState)history.replaceState(null,"",location.pathname);
-/* The button closes the tab. A browser may refuse that to a page: then the two keys light up. Nothing closes by itself. */
-$("btn").addEventListener("click",function(){window.close();var h=document.documentElement;h.classList.remove("stay");setTimeout(function(){h.classList.add("stay")},350)});
+/* A browser only lets a page close a tab that a script opened, and this one was opened by the sign-in.
+   So the button tries, and when the tab stays, it tells the two keys that do close it. */
+$("btn").addEventListener("click",function(){
+  window.close();
+  setTimeout(function(){
+    if(window.closed)return;
+    var h=document.documentElement;
+    $("btn-t").textContent=w[8].replace("{k}",keys);
+    h.classList.remove("stay");void h.offsetWidth;h.classList.add("stay");
+  },250);
+});
 })();
 </script>
 </body>
