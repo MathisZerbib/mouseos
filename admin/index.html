@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0k5oSiR43kFIpJdymbc9NQKXDHvVH116ayVXAwvbij4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bdu7clfqQvYRJc2FIRgjga4Bx0r3rwMmUQ3SmaeVlgA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>MouseOS Admin</title>
@@ -531,6 +531,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
       <button type="button" data-f="all" aria-pressed="true">Tous</button>
       <button type="button" data-f="paid" aria-pressed="false">Payants</button>
       <button type="button" data-f="trial" aria-pressed="false">En essai</button>
+      <button type="button" data-f="cut" aria-pressed="false">Renouvellement coupé</button>
       <button type="button" data-f="gift" aria-pressed="false">Offerts</button>
       <button type="button" data-f="free" aria-pressed="false">Gratuits</button>
       <button type="button" data-f="ended" aria-pressed="false">Terminés</button>
@@ -814,9 +815,12 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     if (s) {
       Object.assign(r, { plan: PLAN(s.product_id), store: STORE[s.store] || s.store, test: s.environment === "sandbox", kind: "pro" });
       const end = fmt(s.current_period_ends_at || s.ends_at); r.at = new Date(s.current_period_ends_at || s.ends_at || 0).getTime();
-      if (s.status === "trialing") Object.assign(r, { kind: "trial", pill: "p-trial", state: "Essai gratuit", date: "1er paiement le " + end });
+      // renewal turned off in the store: Pro stays until the end of the period, then nothing is charged
+      r.cut = s.auto_renewal_status === "will_not_renew";
+      if (s.status === "trialing") Object.assign(r, r.cut ? { kind: "trial", pill: "p-warn", state: "Renouvellement coupé", date: "Essai jusqu'au " + end + ", aucun paiement" }
+        : { kind: "trial", pill: "p-trial", state: "Essai gratuit", date: "1er paiement le " + end });
       else if (s.status === "in_grace_period" || s.status === "in_billing_retry") Object.assign(r, { pill: "p-warn", state: "Paiement en échec", date: "Fin le " + end });
-      else if (s.auto_renewal_status === "will_not_renew") Object.assign(r, { pill: "p-warn", state: "Résilié", date: "Pro jusqu'au " + end });
+      else if (r.cut) Object.assign(r, { pill: "p-warn", state: "Renouvellement coupé", date: "Pro jusqu'au " + end + ", plus de paiement" });
       else Object.assign(r, { pill: "p-ok", state: "Actif", date: "Renouvelé le " + end });
     } else if (b) {
       Object.assign(r, { kind: "pro", pill: "p-ok", state: "Actif", plan: "À vie", store: STORE[b.store] || b.store, test: b.environment === "sandbox", date: "Acheté le " + fmt(b.starts_at), at: new Date(b.starts_at || 0).getTime() });
@@ -917,7 +921,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const cell = (cls, big, label, sub) => { const d = el("div", "mcell " + cls); d.append(el("b", null, big), el("span", null, label)); if (sub) d.append(el("small", null, sub)); box.append(d); };
     cell("main", s30 ? eur(s30.revenue) : String(L.sold.length), s30 ? plural(L.sold.length, "vente", "ventes") : "ventes",
       s30 ? eur(s30.proceeds) + " pour toi, après taxes et store" : "RevenueCat n'a pas donné le montant");
-    cell("", String(L.trials.length), "en essai", "payant après 7 jours");
+    const cut = L.trials.filter((l) => l.x.gives_access && l.x.auto_renewal_status === "will_not_renew").length;
+    cell("", String(L.trials.length), "en essai", cut ? "dont " + cut + " renouvellement coupé" : "payant après 7 jours");
     cell("", String(L.gifts.length), "offerts", "par toi, hors ventes");
     cell("", String(L.tests.length), "tests", "achats de test, hors ventes");
     if (!L.sold.length) list.append(el("div", "sub", "Aucune vraie vente ces 30 derniers jours."));
@@ -1098,7 +1103,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
 
   // The accounts list: who, plan, device and country to filter on (each with its count), any column to sort on, 20 a page.
   const PAGE = 20; let page = 0, sort = null; // sort: { k: column key, up: ascending }; null = by state, newest first
-  const FILTERS = { all: () => true, paid: (r) => r.s.kind === "pro", trial: (r) => r.s.kind === "trial", gift: (r) => r.s.kind === "gift",
+  const FILTERS = { all: () => true, paid: (r) => r.s.kind === "pro", trial: (r) => r.s.kind === "trial", cut: (r) => !!r.s.cut, gift: (r) => r.s.kind === "gift",
     free: (r) => r.s.kind === "free", ended: (r) => r.s.kind === "ended", suspect: (r) => !!suspect(r) };
   // Last time the account used an app: PostHog's last event, RevenueCat's last visit or the last sign-in, the latest.
   const lastActive = (a) => Math.max(0, ...[a.active_at, a.seen && a.last_seen_at, a.last_sign_in_at].filter(Boolean).map((t) => new Date(t).getTime()));
@@ -1251,7 +1256,8 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     for (const x of all) {
       const line = el("div"); const left = el("span", null, (x.once ? "À vie" : PLAN(x.product_id)) + " · " + (STORE[x.store] || x.store || ""));
       if (x.environment === "sandbox") left.append(el("span", "chip", "test"));
-      line.append(left, el("span", "sub", fmt(x.starts_at) + (x.once ? "" : " → " + fmt(x.ends_at || x.current_period_ends_at)) + (x.status ? " · " + (({ active: "actif", expired: "terminé", trialing: "essai", in_grace_period: "paiement en échec", in_billing_retry: "paiement en échec", refunded: "remboursé" })[x.status] || x.status) : "")));
+      line.append(left, el("span", "sub", fmt(x.starts_at) + (x.once ? "" : " → " + fmt(x.ends_at || x.current_period_ends_at)) + (x.status ? " · " + (({ active: "actif", expired: "terminé", trialing: "essai", in_grace_period: "paiement en échec", in_billing_retry: "paiement en échec", refunded: "remboursé" })[x.status] || x.status) : "")
+        + (x.gives_access && x.auto_renewal_status === "will_not_renew" ? " · renouvellement coupé" : "")));
       hl.append(line);
     }
     h.append(hl); d.append(h);
@@ -1312,7 +1318,13 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
   const BAD = new Set(["computer_not_found", "computer_link_failed", "computer_link_lost", "tv_link_failed", "purchase_failed", "$exception"]);
   // Events that say nothing on their own (opened, permission re-read, waiting): only in the full log.
   const QUIET_EV = new Set(["app_opened", "control_permission", "computer_waiting_approval", "paywall_closed", "stats_off", "server_spare_port"]);
-  const said = (dt) => dt && dt !== "null" ? REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
+  // purchase_failed: reason#code, the store's error code since 2.29 (never the message)
+  const CODE = { NetworkError: "pas de réseau", PurchaseNotAllowedError: "achats bloqués sur cet appareil ou ce compte", PaymentPendingError: "paiement en attente",
+    PurchaseInvalidError: "moyen de paiement refusé", ProductNotAvailableForPurchaseError: "produit pas en vente ici", ProductAlreadyPurchasedError: "déjà acheté",
+    ReceiptAlreadyInUseError: "achat lié à un autre compte", StoreProblemError: "panne du store", ConfigurationError: "réglage store ou RevenueCat (de notre côté)",
+    InvalidCredentialsError: "clé du store refusée (de notre côté)", IneligibleError: "pas éligible à cette offre", UnknownError: "erreur inconnue" };
+  const purchaseWhy = (r) => { const [base, code] = String(r || "").split("#"); return [REASON[base] || base, CODE[code] || code].filter(Boolean).join(" : "); };
+  const said = (dt) => dt && dt !== "null" ? String(dt).includes("#") ? purchaseWhy(dt) : REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
   // a mini phone, computer or TV drawing, the platform on hover; a TV sends nothing itself, the phone reports for it
   const DEV = { phone: ["M6 1.5h4a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 13V3A1.5 1.5 0 0 1 6 1.5zM7 12.3h2"],
     computer: ["M2.7 2.5h10.6a1.2 1.2 0 0 1 1.2 1.2v6.1a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2V3.7a1.2 1.2 0 0 1 1.2-1.2zM5 14h6M8 11v3"],
@@ -1716,7 +1728,7 @@ header{position:sticky;top:0;z-index:5;margin:-24px -16px 20px;padding:14px 16px
     const detail = [WHY[why], ERR[err]].filter(Boolean).join(", ");
     if (ev === "computer_link_failed") return (({ no_answer: "L'ordinateur n'a pas répondu", dropped: "Coupée pendant la connexion", refused: "Refusée par l'ordinateur" })[base] || base || "Échec") + (detail ? " : " + detail : "");
     if (ev === "computer_link_lost") return "Coupée" + (med != null ? " après " + durS(med) + " en moyenne" : "") + (detail ? " : " + detail : "") + (l && l !== "none" ? " · " + (l === "wifi" ? "Wi-Fi" : l) : "");
-    if (ev === "purchase_failed") return ({ declined: "Paiement refusé", failed: "Erreur du store", network: "Pas de réseau" })[r] || r || "Échec";
+    if (ev === "purchase_failed") { const t = purchaseWhy(r); return t ? t[0].toUpperCase() + t.slice(1) : "Échec"; }
     if (ev === "purchase_cancelled") return "La personne a annulé";
     return r;
   }
