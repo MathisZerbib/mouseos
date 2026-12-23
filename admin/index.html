@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dvzFq2dDR69dlSUfVT9tPCwEubP01+MF1c5Axrao4TY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iju4KWvycoKpE7abVrypgcaiCiQtDM/8QPD8YxGNboA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
@@ -799,7 +799,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   const forget = (...actions) => { for (const k of asked.keys()) if (actions.includes(k.slice(0, k.indexOf("{")))) { asked.delete(k); copies.delete(k); } };
 
   function toast(t) { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 2600); }
-  function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; loginButtons(); }
+  function signOut(msg) { $("mfa").hidden = true; session = null; store.set(null); data = null; $("app").hidden = true; $("drawer").hidden = true; sheets.clear(); $("login").hidden = false; $("loginErr").textContent = msg || ""; loginButtons(); }
 
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("go").disabled = true; $("loginErr").textContent = "";
@@ -1199,16 +1199,42 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     if (filter !== "all") p.set("f", filter);
     for (const [id] of FACETS) if (facet(id)) p.set(id, facet(id));
     if (sort) p.set("sort", sort.k + (sort.up ? "+" : "-"));
-    history.replaceState(null, "", String(p) ? "#" + p : location.pathname + location.search);
+    const url = String(p) ? "#" + p : location.pathname + location.search;
+    if (place + view === here) history.replaceState(history.state, "", url); else history.pushState(null, "", url);
+    here = place + view; shown = location.hash;
   }
   function loadView() {
-    const p = new URLSearchParams(location.hash.slice(1));
-    if (document.querySelector('#fSeg button[data-f="' + CSS.escape(p.get("f") || "") + '"]')) filter = p.get("f");
+    const p = new URLSearchParams(location.hash.slice(1)), one = (k, list, other) => list.includes(p.get(k)) ? p.get(k) : other;
+    place = one("t", Object.keys(TABS), "watch"); view = one("v", Object.keys(VIEWS), "home"); period = +one("d", ["7", "30", "90"], 30);
+    filter = one("f", Object.keys(FILTERS), "all");
     for (const [id] of FACETS) $(id).dataset.v = p.get(id) || "";
     const v = p.get("sort") || "", k = v.slice(0, -1);
-    if (COLS.some((c) => c[0] === k)) sort = { k, up: v.endsWith("+") };
-    syncSeg();
+    sort = COLS.some((c) => c[0] === k) ? { k, up: v.endsWith("+") } : null;
+    here = place + view; shown = location.hash; syncSeg();
   }
+
+  // ---- Back and forward: a step in the browser's history for each view and each sheet ----
+  // A step holds a random id, never a name or an e-mail; what the sheet shows stays in this page's memory.
+  let here = "", shown = ""; // the view on screen, and its address
+  const sheets = new Map();
+  function sheet(draw) {
+    const id = crypto.randomUUID(); sheets.set(id, draw);
+    history.pushState({ sheet: id, depth: $("drawer").hidden ? 1 : history.state.depth + 1 }, "");
+    drawSheet();
+  }
+  function drawSheet() {
+    const draw = sheets.get(history.state?.sheet);
+    hideTip(); $("drawer").hidden = !draw;
+    if (draw) { $("dIn").textContent = ""; draw(); $("dIn").scrollTop = 0; }
+  }
+  function closeSheet() { if ($("drawer").hidden) return; $("drawer").hidden = true; history.go(-history.state.depth); }
+  addEventListener("popstate", () => {
+    if (!session) return;
+    drawSheet();
+    if (location.hash === shown) return; // only a sheet closed or opened
+    loadView(); showTab(); render(); loadPeriod();
+  });
+
   // The list as filtered, every page, for a spreadsheet (« ; » and a BOM: what Excel in French opens as columns).
   function exportCsv() {
     const day = (t) => t ? new Date(t).toISOString().slice(0, 10) : "";
@@ -1264,10 +1290,11 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   }
 
   // ---- one account ----
-  function open(r, from) {
-    hideTip(); const { a, s } = r, d = $("dIn"); d.textContent = ""; d.scrollTop = 0;
+  const open = (r) => sheet(() => drawAccount(rows.find((x) => x.a.id === r.a.id) || r));
+  function drawAccount(r) {
+    const { a, s } = r, d = $("dIn");
     const head = el("div", "dh"); const t = el("div"); t.append(el("div", "email", a.email || "(sans e-mail)"), el("div", "sub mono", a.id));
-    const close = el("button", null, "Fermer"); close.type = "button"; close.onclick = () => $("drawer").hidden = true; if (from) { const b = btn("prev", "←", from); b.setAttribute("aria-label", "Revenir à la liste"); head.append(b); } head.append(t, close); d.append(head);
+    const close = btn("", "Fermer", closeSheet); if (history.state.depth > 1) { const b = btn("prev", "←", () => history.back()); b.setAttribute("aria-label", "Revenir à la liste"); head.append(b); } head.append(t, close); d.append(head);
     const st = el("div"); st.append(el("span", "pill " + s.pill, s.state)); d.append(st);
 
     const k = el("div", "box"); k.append(el("h3", null, "Compte")); const dl = el("dl", "kv");
@@ -1306,7 +1333,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
         try {
           const r = await api("grant", { user_id: a.id, days, notify: nc.checked });
           toast("Pro offert : " + l + (({ sent: " · e-mail envoyé", no_key: " · e-mail non envoyé (clé Resend absente)" })[r.mail] ?? (r.mail ? " · e-mail non envoyé" : "")));
-          forget("overview"); await load(); reopen(a.id);
+          forget("overview"); await load(); drawSheet();
         } catch (e) { toast(e.message); b.disabled = false; }
       };
       gr.append(b);
@@ -1314,7 +1341,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     g.append(gr, nt);
     if (a.error) g.append(el("div", "sub", "RevenueCat n'a pas répondu pour ce compte (" + a.error + ")."));
     else if (!a.seen) g.append(el("div", "sub", "Pas encore vu par RevenueCat : le Pro s'activera à la prochaine ouverture de l'app."));
-    if (s.kind === "gift") { const rv = el("button", "danger", "Retirer le Pro offert"); rv.type = "button"; rv.onclick = async () => { rv.disabled = true; try { await api("revoke", { user_id: a.id }); toast("Pro offert retiré"); forget("overview"); await load(); reopen(a.id); } catch (e) { toast(e.message); rv.disabled = false; } }; g.append(rv); }
+    if (s.kind === "gift") { const rv = el("button", "danger", "Retirer le Pro offert"); rv.type = "button"; rv.onclick = async () => { rv.disabled = true; try { await api("revoke", { user_id: a.id }); toast("Pro offert retiré"); forget("overview"); await load(); drawSheet(); } catch (e) { toast(e.message); rv.disabled = false; } }; g.append(rv); }
     d.append(g);
 
     const l = el("div", "box"); l.append(el("h3", null, "Ouvrir ailleurs")); const lr = el("div", "row");
@@ -1325,7 +1352,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     l.append(lr); d.append(l);
 
     const z = el("div", "box"); z.append(el("h3", null, "Supprimer le compte"));
-    if (a.id === REVIEW) { z.append(el("div", "sub", "Compte de test de Google et Apple : il ne se supprime pas.")); d.append(z); $("drawer").hidden = false; close.focus(); return; }
+    if (a.id === REVIEW) { z.append(el("div", "sub", "Compte de test de Google et Apple : il ne se supprime pas.")); d.append(z); close.focus(); return; }
     const live = (a.subscriptions || []).filter((x) => x.gives_access && x.environment !== "sandbox" && x.auto_renewal_status !== "will_not_renew");
     if (live.length) { const w = el("div", "pill p-bad", "Abonnement en cours chez " + (STORE[live[0].store] || live[0].store) + " : il continuera d'être prélevé"); w.style.whiteSpace = "normal"; z.append(w); }
     // two clicks, no typing: the server still checks the e-mail belongs to this account
@@ -1334,12 +1361,12 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     const no = btn("pp", "Annuler", () => { sure.hidden = true; ask1.hidden = false; });
     const yes = btn("solid-bad pp", "Oui, supprimer", async () => {
       yes.disabled = no.disabled = true;
-      try { await api("delete", { user_id: a.id, confirm_email: a.email }); toast("Compte supprimé"); $("drawer").hidden = true; forget("overview"); await load(); } catch (e) { toast(e.message); yes.disabled = no.disabled = false; }
+      try { await api("delete", { user_id: a.id, confirm_email: a.email }); toast("Compte supprimé"); closeSheet(); sheets.clear(); forget("overview"); await load(); } catch (e) { toast(e.message); yes.disabled = no.disabled = false; }
     });
     const yr = el("div", "row"); yr.append(no, yes);
     sure.append(el("div", "sub", "Définitif : le compte et ses données RevenueCat." + (live.length ? " L'abonnement n'est pas annulé, la personne doit le résilier dans le store." : "")), yr);
     z.append(ask1, sure); d.append(z);
-    $("drawer").hidden = false; close.focus();
+    close.focus();
   }
   // What the app tells about one account: each platform it was used on, then its recent events, trouble in red.
   const EV = { app_opened: "App ouverte", computer_linked: "Ordinateur relié", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée",
@@ -1526,15 +1553,13 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     await Promise.all([ensureReviews(), loadInstalls(), loadBeta().catch(() => {})]); drawState(); c.disabled = false;
   }
   $("sCheck").onclick = () => { forget("reviews", "rc_orphans"); settingsLoad(); };
-  function reopen(id) { const r = rows.find((x) => x.a.id === id); if (r) open(r); }
-  $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("drawer").hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("drawer").hidden = true; });
+  $("drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") closeSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
   document.querySelectorAll("#fSeg button").forEach((b) => b.onclick = () => { filter = b.dataset.f; page = 0; syncSeg(); render(); });
   $("q").addEventListener("input", () => { page = 0; render(); });
   for (const [id] of FACETS) $(id).addEventListener("change", (e) => { e.target.dataset.v = e.target.value; page = 0; render(); });
   $("csvBtn").onclick = exportCsv;
-  loadView();
   $("sortSel").addEventListener("change", (e) => { const v = e.target.value; sort = v ? { k: v.slice(0, -1), up: v.endsWith("+") } : null; page = 0; render(); });
   $("triageBtn").onclick = openTriage;
   $("triageDelete").onclick = triageAskDelete;
@@ -1542,13 +1567,14 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   // ---- Tabs ----
   let place = "watch";
   const TABS = { watch: "tabWatch", subs: "tabSubs", reviews: "tabReviews", beta: "tabBeta", settings: "tabSettings" };
-  function tab(which) {
-    place = which; saveView(); $("wView").hidden = which !== "watch"; scrollTo(0, 0);
-    for (const id in TABS) { $(TABS[id]).setAttribute("aria-selected", String(which === id)); $(id).hidden = which !== id; }
-    if (which === "watch") { drawWatch(); pollLive(); }
-    if (which === "beta" && !betaData) loadBeta().catch(() => {});
-    if (which === "reviews") loadReviews();
-    if (which === "settings" && !settingsLoaded) settingsLoad();
+  function tab(which) { place = which; saveView(); showTab(); scrollTo(0, 0); }
+  function showTab() {
+    $("wView").hidden = place !== "watch";
+    for (const id in TABS) { $(TABS[id]).setAttribute("aria-selected", String(place === id)); $(id).hidden = place !== id; }
+    if (place === "watch") { drawWatch(); pollLive(); }
+    if (place === "beta" && !betaData) loadBeta().catch(() => {});
+    if (place === "reviews") loadReviews();
+    if (place === "settings" && !settingsLoaded) settingsLoad();
   }
   for (const id in TABS) $(TABS[id]).onclick = () => tab(id);
   const FEAT = { pad: "Pavé tactile", keyboard: "Clavier", shortcut: "Raccourcis clavier", media: "Lecture et volume", music: "Musique et vidéo", stream: "Séries", next_episode: "Épisode suivant", stream_prompt: "Passer l'intro", scroll: "Défilement", zoom: "Zoom",
@@ -1912,10 +1938,10 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   const VIEWS = { home: drawHome, people: drawPeople, path: drawPath, use: drawUse, health: drawHealth };
   // Each view opens on what it found, in one sentence.
   const nb = (text) => text.replace(/(\d|«) | (?=[»:])/g, "$1\u00a0"), title = (text) => { $("wTitle").textContent = nb(text); };
-  function go(v, id) { view = v; drawWatch(); saveView(); pollLive(); if (id) showPanel(id); else scrollTo(0, 0); }
+  function go(v, id) { view = v; saveView(); drawWatch(); pollLive(); if (id) showPanel(id); else scrollTo(0, 0); }
   $("wView").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (b) go(b.dataset.v); };
-  $("wPer").onclick = (e) => { const b = e.target.closest("button[data-d]"); if (!b || +b.dataset.d === period) return; period = +b.dataset.d; saveView(); drawWatch();
-    $("watch").classList.add("busy"); ensureWatch().then(() => { $("watch").classList.remove("busy"); drawWatch(); }); };
+  $("wPer").onclick = (e) => { const b = e.target.closest("button[data-d]"); if (!b || +b.dataset.d === period) return; period = +b.dataset.d; saveView(); drawWatch(); loadPeriod(); };
+  function loadPeriod() { $("watch").classList.add("busy"); ensureWatch().then(() => { $("watch").classList.remove("busy"); drawWatch(); }); }
 
   // Names: one line a person, the last 30 days as a strip of squares. Those without an account can't be named: only counted.
   const STRIP = 30;
@@ -1935,12 +1961,12 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     if (!list.length) box.append(el("div", "empty", "Personne."));
   }
   // The names behind a number, in the sheet; an account opens over it and « ← » comes back.
-  function openList(title, list) {
-    hideTip(); const d = $("dIn"), head = el("div", "dh"), t = el("div"), box = el("div", "roster"), close = btn("", "Fermer", () => $("drawer").hidden = true);
+  const openList = (title, list) => sheet(() => {
+    const head = el("div", "dh"), t = el("div"), box = el("div", "roster"), close = btn("", "Fermer", closeSheet);
     t.append(el("div", "email", title), el("div", "sub", plural(list.length, "personne", "personnes") + ", la plus récente d'abord")); head.append(t, close);
-    roster(box, list, (r) => open(r, () => openList(title, list)));
-    d.replaceChildren(head, box); d.scrollTop = 0; $("drawer").hidden = false; close.focus();
-  }
+    roster(box, list, open);
+    $("dIn").append(head, box); close.focus();
+  });
 
   // ---- Résumé ----
   // "+12 vs les 30 jours d'avant (41)": plain counts, never a percentage of a handful of people.
@@ -2066,7 +2092,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     [...$("wSegs").children].forEach((b, i) => b.setAttribute("aria-pressed", String(Object.keys(SEGS)[i] === segment)));
     const s = SEGS[segment], list = of(s); $("wSegName").textContent = s.name + " · " + nf(list.length); $("wSegRule").textContent = s.rule();
     drawCrowd(list);
-    roster($("wRoster"), list, (r) => open(r));
+    roster($("wRoster"), list, open);
     const group = (key) => { const g = new Map(); for (const p of list) for (const k of new Set([].concat(key(p)))) if (k) g.set(k, [...(g.get(k) || []), p]); return [...g].sort((x, y) => y[1].length - x[1].length); };
     whoBars($("wCountry"), group((p) => p.country).slice(0, 10).map(([c, l]) => [flag(c) + land(c), l]), list.length);
     whoBars($("wDevices"), group((p) => p.facts.flatMap((f) => OPEN.has(f.ev) ? PLAT[f.pl] : f.ev === "computer_linked" ? osName(f.x) : f.ev === "tv_linked" ? TV[f.x] : null)).map(([k, l]) => [k, l, device(k)]), list.length);
@@ -2330,20 +2356,19 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   }
   async function bSee(email) {
     const m = await api("beta", { op: "mail", email }).catch((e) => { toast(e.message); return null; }); if (!m) return;
-    const d = $("dIn"); d.textContent = "";
-    const head = el("div", "dh"), t = el("div"); t.append(el("div", "email", m.subject), el("div", "sub", "De " + m.from + " · à " + m.to));
-    head.append(t, btn(null, "Fermer", () => $("drawer").hidden = true)); d.append(head);
-    const f = el("iframe", "mailf"); f.title = "Aperçu de l'e-mail"; f.setAttribute("sandbox", ""); f.srcdoc = m.html; d.append(f);
-    const row = el("div", "row"); row.append(btn("primary", "Envoyer à cette adresse", () => { $("drawer").hidden = true; bAskConfirm("Envoyer l'e-mail de confirmation à cette adresse ?", [email], () => bSend([email]), "Oui, envoyer"); })); d.append(row);
-    $("drawer").hidden = false;
+    sheet(() => {
+      const d = $("dIn"), head = el("div", "dh"), t = el("div"); t.append(el("div", "email", m.subject), el("div", "sub", "De " + m.from + " · à " + m.to));
+      head.append(t, btn(null, "Fermer", closeSheet)); d.append(head);
+      const f = el("iframe", "mailf"); f.title = "Aperçu de l'e-mail"; f.setAttribute("sandbox", ""); f.srcdoc = m.html; d.append(f);
+      const row = el("div", "row"); row.append(btn("primary", "Envoyer à cette adresse", () => { closeSheet(); bAskConfirm("Envoyer l'e-mail de confirmation à cette adresse ?", [email], () => bSend([email]), "Oui, envoyer"); })); d.append(row);
+    });
   }
   const bSeg = (id, key, set) => $(id).querySelectorAll("button").forEach((b) => b.onclick = () => { set(b.dataset[key]); $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); bPick = new Set(); $("bConfirm").hidden = true; drawBeta(); });
   bSeg("bStep", "s", (v) => bStep = v); bSeg("bOs", "os", (v) => bOs = v);
   $("bAll").onchange = () => { for (const r of bList()) $("bAll").checked ? bPick.add(r.email) : bPick.delete(r.email); drawBeta(); };
 
   function start() { $("login").hidden = true; $("app").hidden = false; document.querySelectorAll(".me").forEach((x) => { x.textContent = session.email || ""; }); tab(place); load(); }
-  { const p = new URLSearchParams(location.hash.slice(1)), t = p.get("t"), v = p.get("v"), d = +p.get("d");
-    if (Object.hasOwn(TABS, t || "")) place = t; if (Object.hasOwn(VIEWS, v || "")) view = v; if ([7, 30, 90].includes(d)) period = d; }
+  loadView();
   session = store.get();
   if (session) start(); else signOut();
 })();
