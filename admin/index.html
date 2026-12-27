@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iju4KWvycoKpE7abVrypgcaiCiQtDM/8QPD8YxGNboA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3wWckD2oNS+TxuAukHp/xB0fr7kwI6WQqNMiKoDDcEY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
@@ -1374,17 +1374,38 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     feature_used: "Fonction utilisée", paywall_opened: "Écran Pro ouvert", paywall_closed: "Écran Pro fermé", purchase_started: "Achat lancé", purchase_cancelled: "Achat annulé",
     purchase_failed: "Achat échoué", pro_unlocked: "Pro débloqué", signed_in: "Connexion au compte", signed_up: "Compte créé", signed_out: "Déconnexion", tv_linked: "Télé reliée", first_run_step: "Premier lancement", control_permission: "Permission de contrôle",
     $exception: "Plantage ou erreur", stats_off: "Statistiques coupées", server_spare_port: "Port de secours" };
-  const REASON = { failed: "erreur du store", declined: "paiement refusé", network: "pas de réseau", no_answer: "pas de réponse", dropped: "coupée", refused: "refusée" };
+  const REASON = { failed: "erreur du store", declined: "paiement refusé", network: "pas de réseau", no_answer: "pas de réponse", dropped: "coupée", refused: "refusée",
+    none: "raison non enregistrée", lost: "plus de nouvelles de l'ordinateur", unreachable: "ordinateur injoignable", impostor: "l'ordinateur n'a pas prouvé son identité", cut: "coupée depuis l'ordinateur" };
+  // Why a link failed, as the admin function decides it (cause() in the function): « probable » when it could stop the link but nothing proves it did.
+  const CAUSE = {
+    refused: "Refusé sur l'ordinateur", cut: "Coupé depuis l'ordinateur", impostor: "L'ordinateur n'a pas prouvé son identité",
+    ios_denied: "L'iPhone refuse à MouseOS l'accès au réseau local",
+    asleep: "Ordinateur en veille", not_running: "MouseOS fermé ou ordinateur éteint",
+    app_closed: "Ordinateur joint, mais MouseOS n'y était pas ouvert", app_silent: "Ordinateur joint, mais MouseOS n'a rien répondu",
+    tailscale: "Par Tailscale, l'ordinateur n'a pas répondu", no_wifi: "Téléphone pas en Wi-Fi",
+    wifi_drop: "La connexion marchait, puis le réseau a décroché (l'ordinateur tournait toujours)", vanished: "La connexion marchait, puis l'ordinateur n'a plus rien dit",
+    phone_vpn: "VPN actif sur le téléphone (probable)", iphone_hotspot: "Partage de connexion d'iPhone, qui isole souvent les appareils (probable)",
+    gone: "L'ordinateur a disparu du Wi-Fi",
+    nothing_heard: "Aucun ordinateur entendu : MouseOS pas installé, pas ouvert, ou Wi-Fi qui le cache",
+    nothing_heard_ios: "Aucun ordinateur entendu : MouseOS pas installé, pas ouvert, ou accès au réseau local refusé sur l'iPhone",
+    other_network: "Téléphone et ordinateur sur deux réseaux différents",
+    off_or_away: "Ordinateur pas entendu : éteint, en veille ou ailleurs (il n'a rien dit depuis)", network_between: "MouseOS tournait, mais le téléphone ne l'entendait pas : autre réseau, ou Wi-Fi qui le cache",
+    blocked: "MouseOS tournait, mais quelque chose bloquait (état de l'ordinateur inconnu)",
+    computer_vpn: "VPN actif sur l'ordinateur (probable)", antivirus_firewall: "Pare-feu d'un antivirus sur l'ordinateur (probable)", mac_firewall: "Pare-feu du Mac qui bloque MouseOS",
+    linux_firewall: "Pare-feu Linux actif sur l'ordinateur (probable)", windows_public: "Pare-feu Windows, sur un réseau « Public » (probable)",
+    isolation_likely: "Wi-Fi qui isole les appareils (probable : rien vu sur l'ordinateur qui bloque)",
+    unmeasured: "Cause pas mesurée (version d'avant)",
+  };
   const BAD = new Set(["computer_not_found", "computer_link_failed", "computer_link_lost", "tv_link_failed", "purchase_failed", "$exception"]);
   // Events that say nothing on their own (opened, permission re-read, waiting): only in the full log.
-  const QUIET_EV = new Set(["app_opened", "control_permission", "computer_waiting_approval", "paywall_closed", "stats_off", "server_spare_port"]);
+  const QUIET_EV = new Set(["app_opened", "control_permission", "computer_waiting_approval", "paywall_closed", "stats_off", "server_spare_port", "computer_health", "computer_was_down"]);
   // purchase_failed: reason#code, the store's error code since 2.29 (never the message)
   const CODE = { NetworkError: "pas de réseau", PurchaseNotAllowedError: "achats bloqués sur cet appareil ou ce compte", PaymentPendingError: "paiement en attente",
     PurchaseInvalidError: "moyen de paiement refusé", ProductNotAvailableForPurchaseError: "produit pas en vente ici", ProductAlreadyPurchasedError: "déjà acheté",
     ReceiptAlreadyInUseError: "achat lié à un autre compte", StoreProblemError: "panne du store", ConfigurationError: "réglage store ou RevenueCat (de notre côté)",
     InvalidCredentialsError: "clé du store refusée (de notre côté)", IneligibleError: "pas éligible à cette offre", UnknownError: "erreur inconnue" };
   const purchaseWhy = (r) => { const [base, code] = String(r || "").split("#"); return [REASON[base] || base, CODE[code] || code].filter(Boolean).join(" : "); };
-  const said = (dt) => dt && dt !== "null" ? String(dt).includes("#") ? purchaseWhy(dt) : REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
+  const said = (dt) => dt && dt !== "null" ? String(dt).startsWith("c:") ? CAUSE[dt.slice(2)] || dt.slice(2) : String(dt).includes("#") ? purchaseWhy(dt) : REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
   // a mini phone, computer or TV drawing, the platform on hover; a TV sends nothing itself, the phone reports for it
   const DEV = { phone: ["M6 1.5h4a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 13V3A1.5 1.5 0 0 1 6 1.5zM7 12.3h2"],
     computer: ["M2.7 2.5h10.6a1.2 1.2 0 0 1 1.2 1.2v6.1a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2V3.7a1.2 1.2 0 0 1 1.2-1.2zM5 14h6M8 11v3"],
@@ -1404,8 +1425,13 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     const dl = el("dl", "kv");
     for (const [pl, v, , , pcs, t1] of dev) dl.append(el("dt", null, (PLAT[pl] || pl) + " " + (v || "")), el("dd", null, [pcs && pcs !== "null" ? plural(Number(pcs), "ordinateur", "ordinateurs") : "", stamp(t1)].filter(Boolean).join(" · ")));
     box.append(dl);
+    // a link failure says its cause when the app measured it (the function's « why », by time), else what it said before
+    const why = new Map(ok(p.why).filter(([, c]) => c !== "unmeasured"));
     const probs = new Map();
-    for (const [e, t, pl, , dt] of rec) if (BAD.has(e)) { const k = e + "|" + dt, x = probs.get(k) || probs.set(k, { e, dt, t, n: 0, on: new Set() }).get(k); x.n++; x.t0 = t; x.on.add(pl); }
+    for (const [e, t, pl, , d] of rec) if (BAD.has(e)) {
+      const dt = why.has(t) && e.startsWith("computer_") ? "c:" + why.get(t) : d;
+      const k = e + "|" + dt, x = probs.get(k) || probs.set(k, { e, dt, t, n: 0, on: new Set() }).get(k); x.n++; x.t0 = t; x.on.add(pl);
+    }
     if (probs.size) {
       box.append(el("h4", null, "À regarder"));
       for (const { e, dt, t, t0, n, on } of probs.values()) {
@@ -1831,14 +1857,14 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   // What each kind of trouble means, in one sentence.
   const TSAY = { computer_not_found: "Le téléphone cherche l'ordinateur sans le trouver", computer_link_failed: "L'ordinateur est trouvé mais la connexion ne se fait pas", computer_link_lost: "La connexion marchait puis s'est coupée", purchase_failed: "Le paiement n'est pas passé", purchase_cancelled: "La personne a fermé l'achat avant de payer" };
   // One problem as a card: what it is in plain words, how many people, its reasons as bars, the raw detail folded.
-  function issue({ lvl = "", title, sub, n, meta, note, back, bars = [], chips = [], tech, href }) {
+  function issue({ lvl = "", title, sub, n, meta, note, back, bars = [], unit = ["fois", "fois"], chips = [], tech, href }) {
     const a = el("article", "issue " + lvl), head = el("div", "ih"), main = el("div"), num = el("div", "n", nf(n));
     main.append(el("h3", null, title)); if (sub) main.append(el("p", "sub", sub));
     num.append(el("small", null, n > 1 ? "personnes" : "personne")); head.append(main, num); a.append(head);
     if (note) a.append(el("span", back ? "fix back" : "fix", (back ? "↺ " : "✓ ") + note));
     if (bars.length) {
       const b = el("div", "ibars");
-      for (const [label, v, of] of bars) { const row = el("div", "ibar"), m = el("span", "m"), f = el("i"); f.style.width = Math.max(2, 100 * v / of) + "%"; m.append(f); row.append(el("span", null, label), m, el("span", "v", plural(v, "fois", "fois"))); b.append(row); }
+      for (const [label, v, of] of bars) { const row = el("div", "ibar"), m = el("span", "m"), f = el("i"); f.style.width = Math.max(2, 100 * v / of) + "%"; m.append(f); row.append(el("span", null, label), m, el("span", "v", plural(v, ...unit))); b.append(row); }
       a.append(b);
     }
     const foot = el("div", "if"); for (const c of chips) foot.append(el("span", "chip", c)); foot.append(el("span", "sub", meta));
@@ -1876,6 +1902,15 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     }
     // one card per kind, counted once per person by the server (kinds), not once per version or reason
     const lb = $("wLinks"); lb.textContent = "";
+    // why links fail, one cause per failure (the phone's labels, then its computer's own state at that moment)
+    const all = ok(trouble.why && trouble.why.causes), whys = all.filter(([c]) => c !== "unmeasured"), before = all.find(([c]) => c === "unmeasured");
+    if (whys.length) {
+      const most = Math.max(...whys.map(([, u]) => u));
+      lb.append(issue({ lvl: "warn", n: trouble.why.people, title: "Pourquoi ils bloquent", sub: "Une cause par échec, les preuves d'abord ; « probable » quand rien ne le prouve",
+        bars: whys.map(([c, u]) => [CAUSE[c] || c, u, most]), unit: ["personne", "personnes"],
+        meta: (before ? plural(before[2], "échec", "échecs") + " d'avant la mesure, non comptés · " : "") + "une personne compte dans chaque cause qu'elle a eue",
+        tech: whys.map(([c, u, k]) => c + " · " + plural(u, "personne", "personnes") + " · " + plural(k, "fois", "fois")).join("\n") }));
+    } else if (before) lb.append(el("p", "empty", "Les causes des échecs arrivent avec la prochaine version des apps (" + plural(before[2], "échec", "échecs") + " " + per() + " d'avant la mesure)."));
     if (!ok(trouble.kinds).length) lb.append(el("p", "empty", "Aucun problème de connexion ni d'achat " + per() + "."));
     for (const [ev, u, u7, c, w, t1] of ok(trouble.kinds).slice().sort((x, y) => y[1] - x[1])) {
       const b = byEv[ev] || { ps: new Set(), whys: {}, rows: [] }, whys = Object.entries(b.whys).sort((x, y) => y[1] - x[1]);
