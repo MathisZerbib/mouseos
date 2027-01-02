@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3wWckD2oNS+TxuAukHp/xB0fr7kwI6WQqNMiKoDDcEY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oE6ZxeZ53MmaZZvTyzJf7ZmcrZ2/obdinXPg6lwGpsk='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jibdmooeeldffnxwuyxi.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
@@ -19,13 +19,13 @@
    out, everything else lies flat under a fine rim. Orange is the only accent; --c1 to --c5 are for charts alone. */
 @font-face{font-family:"Mona Sans";src:url(/fonts/mona-sans-display.woff2) format("woff2");font-weight:700;font-stretch:112%;font-display:swap}
 :root{--bg:#f0f4f8;--face:#f7fafc;--well:#e9eff6;--rim:#d8e2ed;--edge:#b8cce0;--ink:#1d1d1f;--soft:#5a626d;
-  --accent:#b83700;--btn:#d23e00;--tint:#fbe5da;--c1:#f04800;--c2:#2f74c8;--c3:#b07800;--c4:#8a5bb8;--c5:#008a72;
+  --accent:#b83700;--btn:#d23e00;--tint:#fbe5da;--c1:#f04800;--c2:#2f74c8;--c3:#b07800;--c4:#8a5bb8;--c5:#008a72;--c6:#c0477a;
   --ok:#13703f;--ok-soft:#dbeee4;--warn:#8a5300;--warn-soft:#f6e8cc;--bad:#b42318;--bad-soft:#fadfdb;
   --lo:rgba(150,178,208,.5);--hi:#fff;--up:1px 3px 8px var(--lo),0 0 0 1px var(--rim);--in:inset 2px 2px 5px var(--lo),inset -1px -1px 2px var(--hi);--deep:inset 4px 5px 14px var(--lo),inset -2px -2px 4px var(--hi);--lift:0 18px 40px -22px rgba(70,100,135,.45);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Roboto,sans-serif;--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-color-scheme:dark){:root{--bg:#334155;--face:#3c4b61;--well:#2c394c;--rim:#4a5a71;--edge:#64768f;--ink:#f1f5f9;--soft:#b9c5d4;
-  --accent:#ffa077;--tint:#573f3b;--c1:#ff5a14;--c2:#5b94dc;--c3:#c98a10;--c4:#a97bdb;--c5:#22a08f;
+  --accent:#ffa077;--tint:#573f3b;--c1:#ff5a14;--c2:#5b94dc;--c3:#c98a10;--c4:#a97bdb;--c5:#22a08f;--c6:#e0709f;
   --ok:#6fe0a6;--ok-soft:#2c544f;--warn:#f5c060;--warn-soft:#524a3d;--bad:#ffa59c;--bad-soft:#573e47;
   --lo:rgba(18,26,38,.55);--hi:rgba(92,110,136,.35);--lift:0 18px 40px -20px rgba(12,18,28,.7)}}
 *{box-sizing:border-box}
@@ -1376,6 +1376,10 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     $exception: "Plantage ou erreur", stats_off: "Statistiques coupées", server_spare_port: "Port de secours" };
   const REASON = { failed: "erreur du store", declined: "paiement refusé", network: "pas de réseau", no_answer: "pas de réponse", dropped: "coupée", refused: "refusée",
     none: "raison non enregistrée", lost: "plus de nouvelles de l'ordinateur", unreachable: "ordinateur injoignable", impostor: "l'ordinateur n'a pas prouvé son identité", cut: "coupée depuis l'ordinateur" };
+  // Why a TV did not link (tv_link_failed reason, after 2.29.1), every one the app sends (TvTrouble.kt)
+  const TV_WHY = { tv_unreachable: "télé injoignable (éteinte, en veille ou pas sur ce Wi-Fi)", tv_lost: "plus de nouvelles de la télé", tv_channel: "la télé a refusé le canal de télécommande",
+    tv_error: "erreur réseau", tv_identity: "l'identité de la télé a changé", tv_no_pairing: "la télé n'a pas lancé l'appairage", tv_code_rejected: "code refusé par la télé",
+    tv_code_timeout: "code jamais tapé", tv_refused: "refusé sur la télé", tv_no_answer: "personne n'a accepté sur la télé", tv_other: "autre cause" };
   // Why a link failed, as the admin function decides it (cause() in the function): « probable » when it could stop the link but nothing proves it did.
   const CAUSE = {
     refused: "Refusé sur l'ordinateur", cut: "Coupé depuis l'ordinateur", impostor: "L'ordinateur n'a pas prouvé son identité",
@@ -1405,7 +1409,7 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     ReceiptAlreadyInUseError: "achat lié à un autre compte", StoreProblemError: "panne du store", ConfigurationError: "réglage store ou RevenueCat (de notre côté)",
     InvalidCredentialsError: "clé du store refusée (de notre côté)", IneligibleError: "pas éligible à cette offre", UnknownError: "erreur inconnue" };
   const purchaseWhy = (r) => { const [base, code] = String(r || "").split("#"); return [REASON[base] || base, CODE[code] || code].filter(Boolean).join(" : "); };
-  const said = (dt) => dt && dt !== "null" ? String(dt).startsWith("c:") ? CAUSE[dt.slice(2)] || dt.slice(2) : String(dt).includes("#") ? purchaseWhy(dt) : REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
+  const said = (dt) => dt && dt !== "null" ? String(dt).startsWith("c:") ? CAUSE[dt.slice(2)] || dt.slice(2) : String(dt).includes("#") ? purchaseWhy(dt) : TV_WHY[dt] || TV[dt] || REASON[dt] || WHY[dt] || PLANS[dt] || FEAT[dt] || dt : "";
   // a mini phone, computer or TV drawing, the platform on hover; a TV sends nothing itself, the phone reports for it
   const DEV = { phone: ["M6 1.5h4a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 13V3A1.5 1.5 0 0 1 6 1.5zM7 12.3h2"],
     computer: ["M2.7 2.5h10.6a1.2 1.2 0 0 1 1.2 1.2v6.1a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2V3.7a1.2 1.2 0 0 1 1.2-1.2zM5 14h6M8 11v3"],
@@ -1770,8 +1774,8 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
   }
   // ---- Problems: crashes grouped by what and where, connection and purchase trouble explained ----
   const PH_ISSUE = "https://eu.posthog.com/project/353979/error_tracking/";
-  const TCOL = { computer_link_failed: "var(--c2)", $exception: "var(--c1)", computer_not_found: "var(--c5)", computer_link_lost: "var(--c4)", purchase_failed: "var(--c3)" };
-  const TLAB = { $exception: "Plantages et erreurs", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée", computer_link_lost: "Connexion perdue", purchase_failed: "Achat échoué", purchase_cancelled: "Achat annulé" };
+  const TCOL = { computer_link_failed: "var(--c2)", $exception: "var(--c1)", computer_not_found: "var(--c5)", computer_link_lost: "var(--c4)", tv_link_failed: "var(--c6)", purchase_failed: "var(--c3)" };
+  const TLAB = { $exception: "Plantages et erreurs", computer_not_found: "Ordinateur introuvable", computer_link_failed: "Connexion échouée", computer_link_lost: "Connexion perdue", tv_link_failed: "Télé pas reliée", purchase_failed: "Achat échoué", purchase_cancelled: "Achat annulé" };
   // the app's screens, by the Kotlin file the crash came from
   const SCREEN = { WelcomeScene: "Écran d'accueil (1er lancement)", Onboarding: "Premier lancement", SlidesScreen: "Présentation", PadScreen: "Pavé tactile", ScreenView: "Vue de l'écran", Settings: "Réglages", TvScreen: "Télé", App: "App", AndroidThrows: "Lancer (photo ou fichier)" };
   const TYPE = (t) => { const n = (t || "").split(".").pop(); return ({ ArrayIndexOutOfBoundsException: "Index hors limites", IndexOutOfBoundsException: "Index hors limites", NullPointerException: "Valeur manquante (null)", HeadlessException: "Lancée sans affichage", AWTError: "Écran refusé", NoClassDefFoundError: "Classe introuvable au démarrage", ExceptionInInitializerError: "Échec d'initialisation", IllegalStateException: "État inattendu", OutOfMemoryError: "Mémoire pleine", SecurityException: "Permission refusée", UnsupportedOperationException: "Fonction non prise en charge", AssertionError: "Vérification interne ratée", BindException: "Port déjà utilisé", "RemoteServiceException$ForegroundServiceDidNotStartInTimeException": "Service démarré trop tard" })[n] || n || "Erreur"; };
@@ -1849,13 +1853,14 @@ td.land,#rows td:nth-child(6){white-space:nowrap}td.land .sub{white-space:normal
     const ERR = { timeout: "pas de réponse à temps", port_closed: "port fermé (pare-feu ?)", no_route: "pas de chemin réseau", reset: "connexion coupée net", other: "autre erreur" };
     const detail = [WHY[why], ERR[err]].filter(Boolean).join(", ");
     if (ev === "computer_link_failed") return (({ no_answer: "L'ordinateur n'a pas répondu", dropped: "Coupée pendant la connexion", refused: "Refusée par l'ordinateur" })[base] || base || "Échec") + (detail ? " : " + detail : "");
+    if (ev === "tv_link_failed") { const [tw, te] = String(r || "").split("/"); return (TV[l] || l || "Télé") + " : " + (tw ? (TV_WHY[tw] || tw) + (te ? " (" + te + ")" : "") : "cause pas mesurée (version d'avant)"); }
     if (ev === "computer_link_lost") return "Coupée" + (med != null ? " après " + durS(med) + " en moyenne" : "") + (detail ? " : " + detail : "") + (l && l !== "none" ? " · " + (l === "wifi" ? "Wi-Fi" : l) : "");
     if (ev === "purchase_failed") { const t = purchaseWhy(r); return t ? t[0].toUpperCase() + t.slice(1) : "Échec"; }
     if (ev === "purchase_cancelled") return "La personne a annulé";
     return r;
   }
   // What each kind of trouble means, in one sentence.
-  const TSAY = { computer_not_found: "Le téléphone cherche l'ordinateur sans le trouver", computer_link_failed: "L'ordinateur est trouvé mais la connexion ne se fait pas", computer_link_lost: "La connexion marchait puis s'est coupée", purchase_failed: "Le paiement n'est pas passé", purchase_cancelled: "La personne a fermé l'achat avant de payer" };
+  const TSAY = { computer_not_found: "Le téléphone cherche l'ordinateur sans le trouver", computer_link_failed: "L'ordinateur est trouvé mais la connexion ne se fait pas", computer_link_lost: "La connexion marchait puis s'est coupée", tv_link_failed: "Le téléphone n'a pas réussi à relier la télé", purchase_failed: "Le paiement n'est pas passé", purchase_cancelled: "La personne a fermé l'achat avant de payer" };
   // One problem as a card: what it is in plain words, how many people, its reasons as bars, the raw detail folded.
   function issue({ lvl = "", title, sub, n, meta, note, back, bars = [], unit = ["fois", "fois"], chips = [], tech, href }) {
     const a = el("article", "issue " + lvl), head = el("div", "ih"), main = el("div"), num = el("div", "n", nf(n));
